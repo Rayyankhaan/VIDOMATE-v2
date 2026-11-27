@@ -5,8 +5,10 @@ import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { PlatformIcon } from "@/components/ui/PlatformIcon";
+import { trackEvent } from "@/lib/analytics/events";
 import { PLATFORM_LIST, PLATFORMS } from "@/lib/platforms/catalog";
 import { detectPlatform } from "@/lib/platforms/detector";
+import type { LocaleDictionary } from "@/lib/i18n/types";
 import { parseUserUrl } from "@/lib/validation/url";
 import type { AnalysisResult } from "@/types/media";
 import type { PlatformId } from "@/types/platform";
@@ -36,7 +38,15 @@ const SAMPLES: { platform: PlatformId; label: string; url: string }[] = [
   { platform: "pinterest", label: "Pinterest pin", url: "https://www.pinterest.com/pin/99360735500167749/" },
 ];
 
-export function UrlInput({ platformHint, large = false }: { platformHint?: PlatformId; large?: boolean }) {
+export function UrlInput({
+  platformHint,
+  large = false,
+  copy,
+}: {
+  platformHint?: PlatformId;
+  large?: boolean;
+  copy?: Partial<LocaleDictionary["hero"]>;
+}) {
   const inputId = useId();
   const hintId = useId();
   const [value, setValue] = useState("");
@@ -99,12 +109,14 @@ export function UrlInput({ platformHint, large = false }: { platformHint?: Platf
 
     const parsed = parseUserUrl(rawUrl);
     if (!parsed.ok) {
+      trackEvent("analyze_error", { reason: "invalid_url" });
       setState({ phase: "error", title: "Check your link", message: parsed.reason });
       inputRef.current?.focus();
       return;
     }
     const platform = detectPlatform(parsed.url);
     if (!platform) {
+      trackEvent("analyze_error", { reason: "unsupported_platform" });
       setState({ phase: "error", title: "Unsupported platform", message: `This link isn't from a supported platform. Supported: ${SUPPORTED_NAMES}.` });
       inputRef.current?.focus();
       return;
@@ -114,6 +126,7 @@ export function UrlInput({ platformHint, large = false }: { platformHint?: Platf
     const controller = new AbortController();
     abortRef.current = controller;
     setState({ phase: "loading", platform });
+    trackEvent("url_submit", { platform });
 
     try {
       const res = await fetch("/api/analyze", {
@@ -124,6 +137,20 @@ export function UrlInput({ platformHint, large = false }: { platformHint?: Platf
       });
       const data = (await res.json()) as AnalysisResult;
       if (!data || typeof data.status !== "string") throw new Error("bad response");
+
+      if (data.status === "ok") {
+        trackEvent("analyze_success", {
+          platform,
+          downloadSupport: data.downloadSupport,
+          formatCount: data.media?.formats?.length ?? 0,
+        });
+      } else {
+        trackEvent("analyze_error", {
+          platform,
+          reason: data.status,
+          downloadSupport: data.downloadSupport,
+        });
+      }
 
       if (data.status === "invalid_url" || data.status === "rate_limited" || data.status === "error") {
         setState({
@@ -137,6 +164,7 @@ export function UrlInput({ platformHint, large = false }: { platformHint?: Platf
       }
     } catch (err) {
       if (controller.signal.aborted) return;
+      trackEvent("analyze_error", { platform, reason: "network_error" });
       setState({
         phase: "error",
         title: "Network problem",
@@ -162,7 +190,11 @@ export function UrlInput({ platformHint, large = false }: { platformHint?: Platf
         setPasteNote("Your clipboard is empty.");
         return;
       }
-      setValue(text.trim());
+      const trimmed = text.trim();
+      const parsed = parseUserUrl(trimmed);
+      const pastedPlatform = parsed.ok ? detectPlatform(parsed.url) : null;
+      trackEvent("paste", { source: "button", platform: pastedPlatform ?? "unknown" });
+      setValue(trimmed);
       setPasteNote(null);
       setState({ phase: "idle" });
       inputRef.current?.focus();
@@ -188,7 +220,7 @@ export function UrlInput({ platformHint, large = false }: { platformHint?: Platf
         <label htmlFor={inputId} className="sr-only">
           Media URL
         </label>
-        <div className="relative flex-1">
+        <div className="relative min-w-0 flex-1">
           <input
             ref={inputRef}
             id={inputId}
@@ -202,9 +234,16 @@ export function UrlInput({ platformHint, large = false }: { platformHint?: Platf
               setValue(e.target.value);
               if (state.phase === "error") setState({ phase: "idle" });
             }}
+            onPaste={(e) => {
+              const pasted = e.clipboardData?.getData("text")?.trim();
+              if (!pasted) return;
+              const parsed = parseUserUrl(pasted);
+              const pastedPlatform = parsed.ok ? detectPlatform(parsed.url) : null;
+              trackEvent("paste", { source: "keyboard", platform: pastedPlatform ?? "unknown" });
+            }}
             placeholder="Paste your video URL here..."
             aria-describedby={hintId}
-            className={`w-full rounded-xl border border-fg/10 bg-bg/80 px-4 pr-24 text-fg placeholder:text-muted/70 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30 ${large ? "h-14 text-base" : "h-12 text-sm"}`}
+            className={`w-full min-w-0 rounded-xl border border-fg/10 bg-bg/80 px-3.5 pr-24 text-fg placeholder:text-muted/70 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30 sm:px-4 ${large ? "h-14 text-base" : "h-12 text-sm"}`}
           />
           {value && (
             <button
@@ -222,35 +261,39 @@ export function UrlInput({ platformHint, large = false }: { platformHint?: Platf
             className="absolute right-2 top-1/2 inline-flex -translate-y-1/2 items-center gap-1 rounded-lg border border-fg/10 bg-fg/[0.06] px-2.5 py-1.5 text-xs font-semibold text-fg transition hover:bg-fg/[0.12]"
           >
             <ClipboardPaste className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Paste</span>
+            <span>{copy?.pasteBtn ?? "Paste"}</span>
           </button>
         </div>
         <button type="submit" disabled={loading} className={`btn-primary ${large ? "h-14 px-7" : "h-12"}`}>
           {loading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              <span>Fetching…</span>
+              <span>{copy?.fetchingBtn ?? "Fetching…"}</span>
             </>
           ) : (
             <>
-              <span>Download video</span>
+              <span>{copy?.submitBtn ?? "Download video"}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </>
           )}
         </button>
       </form>
 
-      <div className="mt-3.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-muted">
+      <p className="mt-2.5 text-center text-[11px] text-muted/85">
+        {copy?.disclaimer ?? "Only download content you own or have permission to use."}
+      </p>
+
+      <div className="mt-2.5 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs text-muted">
         <div id={hintId} aria-live="polite">
           {detected ? (
             <span className="inline-flex items-center gap-2 text-fg">
               <PlatformIcon id={detected} size={18} />
-              Detected: <strong>{PLATFORMS[detected].name}</strong>
+              {copy?.detectedPrefix ?? "Detected:"} <strong>{PLATFORMS[detected].name}</strong>
             </span>
           ) : pasteNote ? (
             <span>{pasteNote}</span>
           ) : (
-            <span>Try a sample:</span>
+            <span>{copy?.trySample ?? "Try a sample:"}</span>
           )}
         </div>
 

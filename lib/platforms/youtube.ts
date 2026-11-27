@@ -280,12 +280,53 @@ export const youtubeAdapter: PlatformAdapter = {
         }
       }
 
-      const notices =
-        formats.length === 0
-          ? [
-              "YouTube blocked unauthenticated stream extraction from this cloud server IP. Configure YOUTUBE_COOKIES or COBALT_API_URL in environment variables to enable direct YouTube MP4/M4A downloads.",
-            ]
-          : undefined;
+      // Expose verified public JPG thumbnails (appended after video/audio formats so primary video stays default)
+      let maxresOk = false;
+      try {
+        const head = await fetch(`https://i.ytimg.com/vi/${ref.id}/maxresdefault.jpg`, {
+          method: "HEAD",
+          signal: AbortSignal.any([ctx.signal, AbortSignal.timeout(2500)]),
+        });
+        maxresOk = head.ok;
+      } catch {
+        maxresOk = false;
+      }
+
+      if (maxresOk) {
+        formats.push({
+          id: "yt-thumb-maxres",
+          label: "Thumbnail HD (1280×720)",
+          container: "jpg",
+          quality: "1280×720",
+          href: registerDownload({
+            kind: "proxy",
+            url: `https://i.ytimg.com/vi/${ref.id}/maxresdefault.jpg`,
+            filename: sanitizeFilename(title || ref.id, "thumbnail-hd", "jpg"),
+            contentType: "image/jpeg",
+          }),
+        });
+      }
+
+      const hqThumb = thumbnailUrl && thumbnailUrl.startsWith("https://") ? thumbnailUrl : `https://i.ytimg.com/vi/${ref.id}/hqdefault.jpg`;
+      formats.push({
+        id: "yt-thumb-hq",
+        label: "Thumbnail Standard (480×360)",
+        container: "jpg",
+        quality: "480×360",
+        href: registerDownload({
+          kind: "proxy",
+          url: hqThumb,
+          filename: sanitizeFilename(title || ref.id, "thumbnail-hq", "jpg"),
+          contentType: "image/jpeg",
+        }),
+      });
+
+      const hasMediaStreams = formats.some((f) => f.container === "mp4" || f.container === "m4a" || f.container === "mp3");
+      const notices = !hasMediaStreams
+        ? [
+            "YouTube blocked unauthenticated video/audio stream extraction from this cloud server IP. Thumbnail JPG downloads remain available below; configure YOUTUBE_COOKIES or COBALT_API_URL in environment variables for direct MP4/M4A downloads.",
+          ]
+        : undefined;
 
       return okResult(
         "youtube",

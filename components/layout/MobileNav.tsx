@@ -47,6 +47,13 @@ export function MobileNav() {
             >
               Home
             </Link>
+            <Link
+              href="/guides"
+              aria-current={pathname.startsWith("/guides") ? "page" : undefined}
+              className={`rounded-xl px-4 py-3 text-base font-medium ${pathname.startsWith("/guides") ? "bg-primary/15 text-primary" : "text-fg hover:bg-fg/[0.06]"}`}
+            >
+              Guides
+            </Link>
             {PLATFORM_LIST.map((p) => {
               const active = pathname === `/${p.id}` || pathname.startsWith(`/${p.id}/`);
               return (

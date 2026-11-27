@@ -28,8 +28,17 @@ npm run typecheck
   - `GET /api/platforms` & `GET /api/health`
 - **Security:** Platform host allowlist, DNS/private-IP SSRF blocking (`lib/validation/ssrf.ts`), per-IP salted rate limiting, same-origin checks, 250 MB max file size, and 15-minute temporary token/file expiration.
 
+## Production Deployment (Vercel)
+
+**Required in Vercel Environment Variables:**
+
+- `NEXT_PUBLIC_SITE_URL` — **Must** be set in Vercel Production (for example `https://vidomate-v2.vercel.app`) with no trailing slash. Production Vercel builds throw an error at build time if this variable is missing or points to `localhost`.
+
 ## Optional Environment Variables (`.env.example`)
 
+- `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_DMCA_EMAIL`, `NEXT_PUBLIC_SOCIAL_SAME_AS` — public support/DMCA email addresses shown on `/contact`, `/about`, and `/privacy`, plus comma-separated social profile URLs for `Organization.sameAs` schema.
+- `NEXT_PUBLIC_GA_MEASUREMENT_ID`, `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, `NEXT_PUBLIC_BING_SITE_VERIFICATION` — consent-aware GA4 analytics (`paste`, `analyze_success`, `analyze_error`, `download_click`) and webmaster verification meta tags.
+- `NEXT_PUBLIC_ADS_ENABLED`, `NEXT_PUBLIC_AD_NETWORK`, `ADS_TXT_LINE` (plus provider keys) — fixed-size banner-only ad slots (`below-tool`, `in-content`, `footer`) and `/ads.txt` entry. Ad slots stay hidden when unconfigured.
 - `YOUTUBE_API_KEY`, `YOUTUBE_COOKIES`, `COBALT_API_URL`, `COBALT_API_KEY` — optional YouTube metadata/stream configuration.
 - `META_OEMBED_ACCESS_TOKEN` — optional Meta oEmbed fallback for Instagram & Facebook.
 - `PINTEREST_ACCESS_TOKEN` — optional Pinterest API v5 fallback.

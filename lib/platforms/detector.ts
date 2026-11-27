@@ -79,8 +79,8 @@ export function extractMediaRef(platform: PlatformId, url: URL): MediaRef {
     }
     case "tiktok": {
       if (host === "vm.tiktok.com" || host === "vt.tiktok.com") return { id: parts[0], kind: "video", needsResolve: true };
-      const i = parts.indexOf("video");
-      if (i >= 0 && parts[i + 1]) return { id: parts[i + 1], kind: "video" };
+      const i = parts.findIndex((p) => p === "video" || p === "photo");
+      if (i >= 0 && parts[i + 1]) return { id: parts[i + 1], kind: parts[i] };
       if (parts[0]?.startsWith("@") && parts.length === 1) return { kind: "profile" };
       return { kind: "unknown" };
     }

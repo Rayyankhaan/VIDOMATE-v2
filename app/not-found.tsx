@@ -1,10 +1,19 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { PlatformSelector } from "@/components/downloader/PlatformSelector";
+import { buildMetadata } from "@/lib/seo/metadata";
+
+export const metadata: Metadata = buildMetadata({
+  title: "404 – Page Not Found",
+  description: "The requested VidoMate page could not be found. Pick a supported platform downloader below or return to the homepage.",
+  path: "/404",
+  noindex: true,
+});
 
 export default function NotFound() {
   return (
     <div className="container-x py-24 text-center">
-      <p className="text-sm font-semibold text-accent">404</p>
+      <p className="font-mono text-sm font-semibold text-accent">404</p>
       <h1 className="mt-2 text-4xl font-bold tracking-tight">Page not found</h1>
       <p className="mx-auto mt-4 max-w-md text-muted">That page doesn&apos;t exist. Pick a platform below or head back home.</p>
       <div className="mt-8">

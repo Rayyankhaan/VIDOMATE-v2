@@ -1,0 +1,310 @@
+import type { LocaleDictionary } from "../types";
+
+export const HI_DICTIONARY: LocaleDictionary = {
+  meta: {
+    code: "hi",
+    name: "Hindi",
+    nativeName: "हिन्दी",
+    dir: "ltr",
+    hreflang: "hi",
+    ogLocale: "hi_IN",
+  },
+  nav: {
+    home: "होम",
+    platforms: "प्लेटफॉर्म",
+    guides: "गाइड",
+    faq: "सवाल-जवाब",
+    about: "हमारे बारे में",
+    cta: "फ्री डाउनलोडर",
+    skipToContent: "मुख्य सामग्री पर जाएँ",
+  },
+  hero: {
+    eyebrow: "ऑल-इन-वन वीडियो डाउनलोडर",
+    titlePart1: "वीडियो डाउनलोड करें। ",
+    titleHighlight: "कहीं भी।",
+    subtitle: "अपने पसंदीदा वीडियो, फोटो और रील्स एक सुरक्षित जगह पर।",
+    placeholder: "YouTube, Instagram, TikTok, Facebook, Reddit, Pinterest, Threads या Dailymotion लिंक पेस्ट करें…",
+    pasteBtn: "पेस्ट",
+    submitBtn: "वीडियो डाउनलोड करें",
+    fetchingBtn: "जाँच हो रही है…",
+    disclaimer: "केवल वही सामग्री डाउनलोड करें जिसके स्वामी आप हैं या जिसकी अनुमति आपके पास है।",
+    trySample: "उदाहरण आज़माएँ:",
+    detectedPrefix: "पहचाना गया:",
+    fastSimpleMobile: "तेज़ · आसान · मोबाइल-फ्रेंडली",
+  },
+  homeSeo: {
+    title: "VidoMate – ऑनलाइन वीडियो, रील्स और MP4 डाउनलोडर",
+    description:
+      "TikTok, Instagram Reels, Facebook, Reddit, Pinterest, Threads, Dailymotion और YouTube के पब्लिक वीडियो की क्वालिटी जाँचें और MP4 डाउनलोड करें।",
+    platformsHeading: "8 प्लेटफॉर्म, एक स्टूडियो",
+    platformsSub: "किसी भी प्लेटफॉर्म को चुनें और रियल MP4, ऑडियो या इमेज क्वालिटी के साथ सेव करें।",
+    popularHeading: "प्रमुख डाउनलोडर टूल्स",
+    popularSub: "फॉर्मेट या प्लेटफॉर्म के अनुसार सही टूल सीधे खोलें।",
+    howHeading: "VidoMate कैसे काम करता है",
+    howSub: "लिंक से सुरक्षित MP4 डाउनलोड तक केवल 3 आसान चरण।",
+    howSteps: [
+      {
+        title: "पब्लिक वीडियो या रील लिंक कॉपी करें",
+        body: "किसी भी समर्थित ऐप में Share → Copy link दबाएँ और URL यहाँ पेस्ट करें।",
+      },
+      {
+        title: "स्रोत और असली रेज़ॉल्यूशन जाँचें",
+        body: "VidoMate केवल वही MP4, M4A, MP3 या JPG क्वालिटी दिखाता है जो वास्तव में उपलब्ध है।",
+      },
+      {
+        title: "सीधे अपने डिवाइस में सेव करें",
+        body: "जरूरत होने पर सर्वर FFmpeg से ऑडियो और वीडियो को जोड़कर clean MP4 डाउनलोड प्रदान करता है।",
+      },
+    ],
+    featuresHeading: "रफ़्तार, स्पष्टता और सुरक्षा के लिए निर्मित",
+    featuresSub:
+      "हर लिंक DNS/IP SSRF सुरक्षा जाँच और असली फॉर्मेट निरीक्षण से गुज़रता है, बिना किसी इतिहास को सेव किए।",
+    features: [
+      {
+        title: "केवल असली रेज़ॉल्यूशन",
+        body: "नकली 4K बटन या आर्टिफ़िशियल अपस्केलिंग नहीं—सिर्फ स्रोत से मिली वास्तविक क्वालिटी।",
+      },
+      {
+        title: "FFmpeg ऑडियो + वीडियो मक्सिंग",
+        body: "Reddit और Dailymotion की अलग वीडियो-ऑडियो स्ट्रीम्स को एक faststart MP4 में जोड़ता है।",
+      },
+      {
+        title: "15 मिनट में ऑटो-एक्सपायरी",
+        body: "डाउनलोड टोकन 15 मिनट में समाप्त हो जाते हैं और कोई मीडिया स्थायी रूप से स्टोर नहीं होता।",
+      },
+      {
+        title: "iPhone और Android तैयार",
+        body: "किसी ऐप या एक्सटेंशन के बिना Safari और Chrome ब्राउज़र में आसानी से चलता है।",
+      },
+    ],
+    faqHeading: "अक्सर पूछे जाने वाले सवाल",
+    faqs: [
+      {
+        q: "क्या VidoMate इस्तेमाल करने के लिए लॉगिन या ऐप की जरूरत है?",
+        a: "नहीं। VidoMate सीधे मोबाइल और डेस्कटॉप ब्राउज़र में बिना लॉगिन के काम करता है।",
+      },
+      {
+        q: "क्या Reddit वीडियो में आवाज़ शामिल होती है?",
+        a: "हाँ। VidoMate सर्वर पर FFmpeg से Reddit की वीडियो और ऑडियो स्ट्रीम को जोड़कर आवाज़ वाला MP4 देता है।",
+      },
+      {
+        q: "क्या प्राइवेट अकाउंट के वीडियो डाउनलोड हो सकते हैं?",
+        a: "नहीं। हम प्राइवेट अकाउंट, DRM या लॉगिन-आधारित स्टोरीज़ को कभी बायपास नहीं करते।",
+      },
+      {
+        q: "क्या डाउनलोड की गई फाइलें सर्वर पर सेव रहती हैं?",
+        a: "नहीं। सभी टोकन 15 मिनट में एक्सपायर हो जाते हैं और कोई उपयोगकर्ता इतिहास सेव नहीं किया जाता।",
+      },
+    ],
+  },
+  toolUi: {
+    updatedLabel: "अपडेटेड",
+    byLabel: "द्वारा",
+    aboutPrefix: "इस टूल के बारे में",
+    urlFormatsTitle: "समर्थित लिंक फॉर्मेट",
+    howToTitle: "डाउनलोड करने के 3 आसान चरण",
+    formatMatrixTitle: "उपलब्ध क्वालिटी और फॉर्मेट",
+    colFormat: "फॉर्मेट",
+    colQuality: "क्वालिटी",
+    colAudio: "ऑडियो",
+    colNotes: "विवरण",
+    supportsTitle: "मुख्य विशेषताएँ",
+    tipsTitle: "बेहतर सेविंग टिप्स",
+    limitsTitle: "सीमाएँ और प्राइवेसी नियम",
+    troubleshootingTitle: "आम समस्याओं का समाधान",
+    permissionsTitle: "क्रिएटर अधिकार और आधिकारिक विकल्प",
+    relatedTitlePrefix: "संबंधित टूल्स:",
+    otherPlatformsTitle: "अन्य समर्थित प्लेटफॉर्म",
+    guidesCtaTitle: "मोबाइल और फॉर्मेट से जुड़े गाइड देखें",
+    guidesCtaBody: "iPhone Photos में सेव करने, Reddit ऑडियो जोड़ने और सही MP4 चुनने के आसान ट्यूटोरियल पढ़ें।",
+    guidesCtaLink: "गाइड पढ़ें",
+    rightsFooterNote: "केवल वही मीडिया सेव करें जिसका अधिकार आपके पास हो। हमारी नीतियाँ पढ़ें:",
+  },
+  footer: {
+    entitySummary:
+      "VidoMate एक मुफ्त ब्राउज़र-आधारित वीडियो और मीडिया डाउनलोडर है जो YouTube, Instagram, Facebook, TikTok, Pinterest, Reddit, Threads और Dailymotion के पब्लिक लिंक की जाँच कर असली MP4, ऑडियो और इमेज सेव करने में मदद करता है।",
+    platformsHeading: "प्लेटफॉर्म",
+    resourcesHeading: "कंपनी और नियम",
+    guidesLink: "वीडियो गाइड",
+    aboutLink: "VidoMate के बारे में",
+    contactLink: "संपर्क करें",
+    dmcaLink: "DMCA और कॉपीराइट",
+    privacyLink: "गोपनीयता नीति",
+    termsLink: "सेवा की शर्तें",
+    rightsLine: "केवल वही सामग्री डाउनलोड करें जिसके स्वामी आप हैं या जिसकी अनुमति आपके पास है।",
+  },
+  platformOverrides: {
+    youtube: {
+      name: "YouTube",
+      short: "वीडियो, Shorts, M4A, थंबनेल",
+      blurb: "पब्लिक YouTube HD थंबनेल सेव करें और अनुमति मिलने पर MP4 या M4A ऑडियो प्राप्त करें।",
+      h1: "YouTube वीडियो और Shorts डाउनलोडर",
+      seoTitle: "YouTube वीडियो डाउनलोडर – MP4 और थंबनेल",
+      seoDescription:
+        "पब्लिक YouTube वीडियो, Shorts और 1280×720 HD JPG थंबनेल ऑनलाइन जाँचें और उपलब्ध होने पर clean MP4 या M4A ऑडियो सेव करें।",
+      intro: [
+        "पब्लिक YouTube watch, youtu.be या /shorts/ लिंक पेस्ट करें। VidoMate तुरंत वीडियो की जानकारी और 1280×720 HD JPG थंबनेल उपलब्ध कराता है।",
+        "जब सर्वर पर YouTube क्रेडेंशियल या Cobalt सक्रिय होते हैं, तो 1080p तक FFmpeg-मक्स्ड faststart MP4 और M4A ऑडियो भी उपलब्ध होते हैं।",
+      ],
+      supports: ["Watch, youtu.be और /shorts/ लिंक", "1280×720 HD व 480×360 JPG थंबनेल", "सक्रिय होने पर FFmpeg MP4 और M4A/MP3 ऑडियो"],
+      tips: ["प्लेलिस्ट पैरामीटर हटाकर केवल एक वीडियो लिंक पेस्ट करें।", "अपने चैनल के वीडियो सीधे YouTube Studio से कभी भी डाउनलोड करें।"],
+      limits: ["प्राइवेट वीडियो, प्लेलिस्ट और DRM फिल्में समर्थित नहीं हैं।"],
+      faqs: [
+        { q: "क्या YouTube Shorts के लिंक सीधे काम करते हैं?", a: "हाँ, /shorts/ URL सीधे सपोर्ट होते हैं।" },
+        { q: "क्या YouTube थंबनेल बिना लॉगिन के मिलते हैं?", a: "हाँ, पब्लिक वीडियो के 1280×720 और 480×360 JPG थंबनेल तुरंत मिलते हैं।" },
+      ],
+    },
+    instagram: {
+      name: "Instagram",
+      short: "Reels, वीडियो, फोटो, IGTV",
+      blurb: "पब्लिक Instagram Reels, वीडियो और फोटो बिना लॉगिन के असली MP4 और JPG में सेव करें।",
+      h1: "Instagram Reels और वीडियो डाउनलोडर",
+      seoTitle: "Instagram Reels और वीडियो डाउनलोडर – HD",
+      seoDescription:
+        "पब्लिक Instagram Reels, वीडियो पोस्ट, IGTV और फोटो बिना लॉगिन और बिना किसी वॉटरमार्क के HD MP4 और JPG में ऑनलाइन सेव करें।",
+      intro: [
+        "Instagram पर पब्लिक /reel/, /p/ और /tv/ पोस्ट का लिंक पेस्ट करके मूल ऑडियो के साथ साफ H.264 MP4 वीडियो या JPG फोटो प्राप्त करें।",
+        "VidoMate कभी आपका पासवर्ड नहीं माँगता और प्राइवेट अकाउंट व Stories की गोपनीयता का पूरा सम्मान करता है।",
+      ],
+      supports: ["पब्लिक /reel/, /p/ वीडियो व फोटो और /tv/ IGTV", "असली AAC ऑडियो सहित HD MP4", "?igsh= ट्रैकिंग टोकन स्वतः हटते हैं"],
+      tips: ["लिंक पब्लिक अकाउंट का होना चाहिए।", "iPhone Safari पर Files → Downloads → Share → Save Video से Photos में जोड़ें।"],
+      limits: ["प्राइवेट अकाउंट, Stories और प्रोफ़ाइल पिक्चर समर्थित नहीं हैं।"],
+      faqs: [
+        { q: "क्या डाउनलोड की गई Reels में आवाज़ होती है?", a: "हाँ, मूल AAC ऑडियो MP4 के साथ शामिल होता है।" },
+        { q: "क्या प्राइवेट Instagram Reels डाउनलोड हो सकती हैं?", a: "नहीं, केवल पब्लिक पोस्ट ही उपलब्ध हैं।" },
+      ],
+    },
+    tiktok: {
+      name: "TikTok",
+      short: "बिना वॉटरमार्क MP4, फोटो, MP3",
+      blurb: "पब्लिक TikTok वीडियो बिना वॉटरमार्क HD MP4 में, फोटो स्लाइडशो और MP3 ऑडियो सेव करें।",
+      h1: "TikTok वीडियो डाउनलोडर (बिना वॉटरमार्क)",
+      seoTitle: "TikTok वीडियो डाउनलोडर – HD MP4 और MP3",
+      seoDescription:
+        "पब्लिक TikTok वीडियो बिना वॉटरमार्क HD MP4 में, /photo/ स्लाइडशो JPG और MP3 ऑडियो ऑनलाइन डाउनलोड करें—तेज़ और बिल्कुल मुफ्त।",
+      intro: [
+        "पब्लिक TikTok @user/video/, /photo/ स्लाइडशो, vm.tiktok.com या vt.tiktok.com लिंक पेस्ट करें और उपलब्ध होने पर बिना वॉटरमार्क HD MP4 प्राप्त करें।",
+        "सभी फोटो स्लाइडशो में प्रत्येक JPG तस्वीर और बैकग्राउंड MP3 ऑडियो अलग-अलग सेव किए जा सकते हैं।",
+      ],
+      supports: ["बिना वॉटरमार्क HD और Standard MP4", "Photo स्लाइडशो JPG (10 तक)", "Audio Only (MP3) और शॉर्ट लिंक"],
+      tips: ["बेहतरीन क्वालिटी के लिए HD Video (MP4) चुनें।", "ऑडियो निकालने के लिए /music/ पेज के बजाय किसी वीडियो पोस्ट का लिंक डालें।"],
+      limits: ["प्राइवेट TikTok वीडियो और 24-घंटे की Stories समर्थित नहीं हैं।"],
+      faqs: [
+        { q: "क्या बिना वॉटरमार्क TikTok MP4 मिलता है?", a: "हाँ, जब स्रोत साफ स्ट्रीम देता है तो HD/Standard MP4 बिना कॉर्नर लोगो के मिलता है।" },
+        { q: "क्या TikTok से MP3 ऑडियो डाउनलोड हो सकता है?", a: "हाँ, Audio Only (MP3) विकल्प से।" },
+      ],
+    },
+    facebook: {
+      name: "Facebook",
+      short: "HD/SD वीडियो, Reels, fb.watch",
+      blurb: "पब्लिक Facebook वीडियो, Reels और fb.watch लिंक HD या SD MP4 में आसानी से डाउनलोड करें।",
+      h1: "Facebook वीडियो और Reels डाउनलोडर",
+      seoTitle: "Facebook वीडियो और Reels डाउनलोडर HD",
+      seoDescription:
+        "पब्लिक Facebook Watch वीडियो, पेज पोस्ट, Reels और fb.watch लिंक सीधे HD या SD MP4 में मूल आवाज़ के साथ मुफ्त डाउनलोड करें।",
+      intro: [
+        "पब्लिक Facebook /watch/, /videos/, /reel/ और fb.watch लिंक पेस्ट करें। VidoMate सुरक्षित रीडायरेक्ट जाँचकर असली HD और SD MP4 विकल्प दिखाता है।",
+      ],
+      supports: ["पब्लिक /watch/, /reel/ और fb.watch लिंक", "HD और SD MP4 आवाज़ सहित", "बिना लॉगिन के सुरक्षित जाँच"],
+      tips: ["सुनिश्चित करें कि पोस्ट पर Public आइकन है।"],
+      limits: ["प्राइवेट ग्रुप, Friends-only पोस्ट और Stories समर्थित नहीं हैं।"],
+      faqs: [
+        { q: "क्या fb.watch लिंक काम करते हैं?", a: "हाँ, शॉर्ट लिंक स्वतः हल हो जाते हैं।" },
+        { q: "क्या प्राइवेट ग्रुप के वीडियो डाउनलोड होंगे?", a: "नहीं, केवल पब्लिक पोस्ट समर्थित हैं।" },
+      ],
+    },
+    pinterest: {
+      name: "Pinterest",
+      short: "वीडियो Pins, Originals JPG, GIF",
+      blurb: "पब्लिक Pinterest वीडियो Pins MP4 में और उच्च-गुणवत्ता JPG/GIF तस्वीरें सेव करें।",
+      h1: "Pinterest वीडियो और इमेज डाउनलोडर",
+      seoTitle: "Pinterest वीडियो और फोटो डाउनलोडर HD",
+      seoDescription:
+        "पब्लिक Pinterest वीडियो Pins को MP4 में और हाई-रेज़ॉल्यूशन इमेज व GIF Pins को मूल JPG क्वालिटी में ब्राउज़र से तुरंत सेव करें।",
+      intro: [
+        "Pinterest वीडियो Pin, Idea Pin या pin.it शॉर्ट लिंक पेस्ट करें और मूल HD MP4 वीडियो या i.pinimg.com/originals JPG तस्वीर डाउनलोड करें।",
+      ],
+      supports: ["Video और Idea Pins MP4 में", "Original JPG इमेज और GIF", "pin.it और क्षेत्रीय डोमेन"],
+      tips: ["मोबाइल से pin.it शेयर लिंक सीधे पेस्ट करें।"],
+      limits: ["Secret Boards के प्राइवेट Pins उपलब्ध नहीं हैं।"],
+      faqs: [
+        { q: "क्या pin.it शॉर्ट लिंक काम करते हैं?", a: "हाँ।" },
+        { q: "क्या Pinterest से असली JPG इमेज मिलती है?", a: "हाँ, VidoMate मूल originals रेज़ॉल्यूशन देता है।" },
+      ],
+    },
+    reddit: {
+      name: "Reddit",
+      short: "ऑडियो सहित MP4, GIF, क्रॉसपोस्ट",
+      blurb: "Reddit v.redd.it वीडियो को FFmpeg द्वारा ऑडियो के साथ MP4 में और GIF को सेव करें।",
+      h1: "Reddit वीडियो और GIF डाउनलोडर (ऑडियो सहित)",
+      seoTitle: "Reddit वीडियो डाउनलोडर – ऑडियो सहित MP4",
+      seoDescription:
+        "Reddit v.redd.it वीडियो को सर्वर FFmpeg द्वारा असली ऑडियो के साथ faststart MP4 में और /s/ शेयर लिंक को ब्राउज़र से मुफ्त डाउनलोड करें।",
+      intro: [
+        "Reddit वीडियो और ऑडियो अलग ट्रैक में रखता है। VidoMate सर्वर FFmpeg की मदद से दोनों को जोड़कर आवाज़ वाला clean MP4 और नेटिव GIF देता है।",
+      ],
+      supports: ["FFmpeg ऑडियो+वीडियो MP4", "मोबाइल /s/ शेयर और redd.it लिंक", "क्रॉसपोस्ट और नेटिव .gif"],
+      tips: ["आवाज़ वाले वीडियो के लिए Video + Audio (MP4) चुनें।"],
+      limits: ["प्राइवेट सबरेडिट और 250 MB से बड़ी फाइलें समर्थित नहीं हैं।"],
+      faqs: [
+        { q: "क्या डाउनलोड किए गए Reddit वीडियो में आवाज़ होगी?", a: "हाँ, VidoMate DASH वीडियो और ऑडियो को सर्वर पर मक्स करता है।" },
+        { q: "क्या मोबाइल /s/ लिंक चलते हैं?", a: "हाँ।" },
+      ],
+    },
+    threads: {
+      name: "Threads",
+      short: "वीडियो पोस्ट, असली JPG फोटो",
+      blurb: "पब्लिक threads.net और threads.com पोस्ट से MP4 वीडियो और JPG फोटो सेव करें।",
+      h1: "Threads वीडियो और फोटो डाउनलोडर",
+      seoTitle: "Threads वीडियो और फोटो डाउनलोडर – MP4",
+      seoDescription:
+        "पब्लिक Threads पोस्ट (threads.net व threads.com) से असली MP4 वीडियो आवाज़ सहित और साफ JPG फोटो बिना लॉगिन के ऑनलाइन डाउनलोड करें।",
+      intro: [
+        "threads.net या threads.com पोस्ट लिंक पेस्ट करें। ?xmt= ट्रैकिंग पैरामीटर स्वतः हटते हैं और साफ MP4 या JPG मिलता है।",
+      ],
+      supports: ["threads.net और threads.com पोस्ट", "ऑडियो सहित MP4 वीडियो और मूल JPG"],
+      tips: ["सीधे किसी /post/ का URL कॉपी करें, प्रोफ़ाइल होमपेज नहीं।"],
+      limits: ["प्राइवेट प्रोफ़ाइल और टेक्स्ट-ओनली पोस्ट डाउनलोड नहीं होते।"],
+      faqs: [
+        { q: "क्या threads.com और threads.net दोनों लिंक चलते हैं?", a: "हाँ, दोनों समर्थित हैं।" },
+      ],
+    },
+    dailymotion: {
+      name: "Dailymotion",
+      short: "HLS से HD MP4, dai.ly",
+      blurb: "पब्लिक Dailymotion और dai.ly वीडियो को 1080p तक साफ faststart MP4 में सेव करें।",
+      h1: "Dailymotion वीडियो डाउनलोडर",
+      seoTitle: "Dailymotion वीडियो डाउनलोडर – HD MP4",
+      seoDescription:
+        "पब्लिक Dailymotion और dai.ly वीडियो की सभी उपलब्ध HLS क्वालिटी (380p से 1080p) जाँचें और साफ MP4 फाइल मुफ्त में डाउनलोड करें।",
+      intro: [
+        "Dailymotion HLS (.m3u8) स्ट्रीम को VidoMate सर्वर पर FFmpeg द्वारा बिना क्वालिटी कम किए clean faststart MP4 में पैक किया जाता है।",
+      ],
+      supports: ["dailymotion.com/video/ और dai.ly लिंक", "380p–1080p असली HLS क्वालिटी", "FFmpeg faststart MP4"],
+      tips: ["लंबे शो के लिए 720p या 480p चुनें ताकि फाइल 250 MB सीमा में रहे।"],
+      limits: ["जियो-ब्लॉक्ड, पासवर्ड-लॉक्ड वीडियो और अलग से MP3 आउटपुट समर्थित नहीं है।"],
+      faqs: [
+        { q: "क्या dai.ly शॉर्ट लिंक चलते हैं?", a: "हाँ।" },
+        { q: "क्या 1080p तक MP4 मिलता है?", a: "हाँ, जब वीडियो के HLS मैनिफेस्ट में 1080p उपलब्ध हो।" },
+      ],
+    },
+  },
+  toolKeywordPrefixes: {
+    videoDownloader: "वीडियो डाउनलोडर",
+    reelsDownloader: "Reels डाउनलोडर",
+    shortsDownloader: "Shorts डाउनलोडर",
+    noWatermark: "बिना वॉटरमार्क डाउनलोडर",
+    toMp3: "MP3 कन्वर्टर",
+    toMp4: "MP4 कन्वर्टर",
+    audioDownloader: "ऑडियो डाउनलोडर",
+    photoDownloader: "फोटो डाउनलोडर",
+    imageDownloader: "इमेज डाउनलोडर",
+    gifDownloader: "GIF डाउनलोडर",
+    musicDownloader: "म्यूज़िक डाउनलोडर",
+    thumbnailDownloader: "थंबनेल डाउनलोडर",
+    soundDownloader: "साउंड डाउनलोडर",
+    carouselDownloader: "कैरोसेल डाउनलोडर",
+    igtvDownloader: "IGTV डाउनलोडर",
+    mediaViewer: "मीडिया प्रीव्यू और डाउनलोडर",
+  },
+};

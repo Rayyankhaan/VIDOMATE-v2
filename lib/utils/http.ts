@@ -1,7 +1,7 @@
 import "server-only";
 import { assertPublicUrl } from "@/lib/validation/ssrf";
 
-const UA = "VidoMate/1.0 (+https://vidomate.app; link metadata lookup)";
+const UA = "VidoMate/1.0 (+https://vidomate-v2.vercel.app; link metadata lookup)";
 export const BROWSER_UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
 const MAX_BYTES = 1_000_000;
@@ -56,40 +56,72 @@ export async function fetchJson<T>(
 }
 
 /**
- * Fetch text/HTML/playlist from a verified public URL with timeout and size limits.
+ * Fetch a public URL while validating every redirect hop against private/loopback IP ranges (SSRF protection).
+ */
+export async function fetchPublicWithRedirects(
+  endpoint: string,
+  opts: { headers?: Record<string, string>; signal?: AbortSignal; maxHops?: number } = {}
+): Promise<{ response: Response; finalUrl: string }> {
+  let current = new URL(endpoint);
+  const maxHops = opts.maxHops ?? 5;
+
+  for (let hop = 0; hop <= maxHops; hop++) {
+    await assertPublicUrl(current);
+    const res = await fetch(current, {
+      method: "GET",
+      headers: opts.headers,
+      redirect: "manual",
+      cache: "no-store",
+      signal: opts.signal,
+    });
+
+    if (res.status >= 300 && res.status < 400) {
+      const loc = res.headers.get("location");
+      await res.body?.cancel().catch(() => undefined);
+      if (!loc || hop === maxHops) {
+        throw new Error("Upstream returned too many redirects.");
+      }
+      current = new URL(loc, current);
+      continue;
+    }
+
+    return { response: res, finalUrl: current.toString() };
+  }
+
+  throw new Error("Upstream returned too many redirects.");
+}
+
+/**
+ * Fetch text/HTML/playlist from a verified public URL with SSRF-checked redirects, timeout and size limits.
  */
 export async function fetchText(
   endpoint: string,
   opts: { headers?: Record<string, string>; signal?: AbortSignal; timeoutMs?: number; redirect?: RequestRedirect } = {}
 ): Promise<{ ok: boolean; status: number; text: string; finalUrl: string }> {
-  await assertPublicUrl(new URL(endpoint));
   const timeout = AbortSignal.timeout(opts.timeoutMs ?? 8000);
   const signal = opts.signal ? AbortSignal.any([opts.signal, timeout]) : timeout;
 
-  const res = await fetch(endpoint, {
-    method: "GET",
+  const { response: res, finalUrl } = await fetchPublicWithRedirects(endpoint, {
     headers: {
       "User-Agent": BROWSER_UA,
       "Accept-Language": "en-US,en;q=0.9",
       Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
       ...opts.headers,
     },
-    redirect: opts.redirect ?? "follow",
-    cache: "no-store",
     signal,
   });
 
   const len = Number(res.headers.get("content-length") ?? 0);
   if (len > MAX_TEXT_BYTES) {
     await res.body?.cancel().catch(() => undefined);
-    return { ok: false, status: res.status, text: "", finalUrl: res.url || endpoint };
+    return { ok: false, status: res.status, text: "", finalUrl };
   }
 
   const text = await res.text();
   if (text.length > MAX_TEXT_BYTES) {
-    return { ok: false, status: res.status, text: text.slice(0, MAX_TEXT_BYTES), finalUrl: res.url || endpoint };
+    return { ok: false, status: res.status, text: text.slice(0, MAX_TEXT_BYTES), finalUrl };
   }
-  return { ok: res.ok, status: res.status, text, finalUrl: res.url || endpoint };
+  return { ok: res.ok, status: res.status, text, finalUrl };
 }
 
 /**

@@ -4,7 +4,15 @@ import { PLATFORM_LIST } from "@/lib/platforms/catalog";
 import type { PlatformId } from "@/types/platform";
 
 /** Liquid glass platform quick-access row. */
-export function PlatformSelector({ active }: { active?: PlatformId }) {
+export function PlatformSelector({
+  active,
+  localePrefix = "",
+  platformNames,
+}: {
+  active?: PlatformId;
+  localePrefix?: string;
+  platformNames?: Record<string, string>;
+}) {
   return (
     <nav
       aria-label="Supported platforms"
@@ -15,7 +23,7 @@ export function PlatformSelector({ active }: { active?: PlatformId }) {
         return (
           <Link
             key={p.id}
-            href={`/${p.id}`}
+            href={`${localePrefix}/${p.id}`}
             aria-current={isActive ? "page" : undefined}
             className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-medium transition sm:text-sm ${
               isActive
@@ -24,7 +32,7 @@ export function PlatformSelector({ active }: { active?: PlatformId }) {
             }`}
           >
             <PlatformIcon id={p.id} size={20} />
-            <span>{p.name}</span>
+            <span>{platformNames?.[p.id] ?? p.name}</span>
           </Link>
         );
       })}

@@ -9,6 +9,7 @@ import { MobileNav } from "./MobileNav";
 const NAV_ITEMS = [
   { href: "/", label: "Home" },
   { href: "/#platforms-heading", label: "Platforms" },
+  { href: "/guides", label: "Guides" },
   { href: "/#faq", label: "FAQ" },
   { href: "/about", label: "About" },
 ];

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ToolLayout } from "@/components/downloader/ToolLayout";
 import { TOOLS, getTool, getToolsFor, stepsFor, toolPath } from "@/lib/content/tools";
+import { LOCALES } from "@/lib/i18n/types";
 import { getPlatform } from "@/lib/platforms/catalog";
 import { breadcrumbLd, faqLd, webAppLd } from "@/lib/seo/jsonld";
 import { buildMetadata } from "@/lib/seo/metadata";
@@ -14,11 +15,30 @@ export function generateStaticParams() {
 
 type Params = Promise<{ platform: string; tool: string }>;
 
+function toolAlternates(platformId: string, slug: string) {
+  const languages: Record<string, string> = {
+    en: `/${platformId}/${slug}`,
+    "x-default": `/${platformId}/${slug}`,
+  };
+  for (const loc of LOCALES) {
+    languages[loc] = `/${loc}/${platformId}/${slug}`;
+  }
+  return languages;
+}
+
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { platform, tool } = await params;
   const t = getTool(platform, tool);
-  if (!t) return {};
-  return buildMetadata({ title: t.seoTitle, description: t.description, path: toolPath(t) });
+  const p = getPlatform(platform);
+  if (!t || !p) return {};
+  return buildMetadata({
+    title: t.seoTitle,
+    description: t.description,
+    path: toolPath(t),
+    noindex: t.noindex,
+    keywords: [t.name, `${p.name} downloader`, `${p.name} ${t.noun}`, "VidoMate"],
+    languages: t.noindex ? undefined : toolAlternates(p.id, t.slug),
+  });
 }
 
 export default async function ToolPage({ params }: { params: Params }) {
@@ -34,26 +54,44 @@ export default async function ToolPage({ params }: { params: Params }) {
   ];
 
   const siblings = getToolsFor(p.id).filter((x) => x.slug !== t.slug);
-  const preferred = t.related.map((slug) => siblings.find((s) => s.slug === slug)).filter((x): x is NonNullable<typeof x> => Boolean(x));
+  const preferred = t.related
+    .map((slug) => siblings.find((s) => s.slug === slug))
+    .filter((x): x is NonNullable<typeof x> => Boolean(x));
   const related = [
     { href: `/${p.id}`, name: `${p.name} overview`, desc: p.blurb },
-    ...[...preferred, ...siblings.filter((s) => !preferred.includes(s))].slice(0, 5).map((s) => ({ href: toolPath(s), name: s.name, desc: s.lead })),
+    ...[...preferred, ...siblings.filter((s) => !preferred.includes(s))]
+      .slice(0, 5)
+      .map((s) => ({ href: toolPath(s), name: s.name, desc: s.lead })),
   ];
 
   return (
     <ToolLayout
       platform={p.id}
+      toolSlug={t.slug}
       h1={t.h1}
       lead={t.lead}
+      updatedAt={t.updatedAt}
+      noindexReason={t.noindexReason}
+      headings={t.headings}
       about={t.about}
+      urlFormats={t.urlFormats}
+      formatTable={t.formatTable}
+      extraSections={t.extraSections}
       steps={stepsFor(t)}
       supports={t.supports}
       limits={t.limits}
+      tips={t.tips}
+      troubleshooting={t.troubleshooting}
+      permissionsNote={t.permissionsNote}
       faqs={t.faqs}
       crumbs={crumbs}
-      relatedTitle={`Related ${p.name} tools`}
+      relatedTitle={`Related ${p.name} downloaders`}
       related={related}
-      jsonLd={[breadcrumbLd(crumbs.map((c) => ({ name: c.name, path: c.href }))), faqLd(t.faqs), webAppLd(t.name, t.description, toolPath(t))]}
+      jsonLd={[
+        breadcrumbLd(crumbs.map((c) => ({ name: c.name, path: c.href }))),
+        faqLd(t.faqs),
+        webAppLd(t.name, t.description, toolPath(t), t.supports, t.updatedAt, "en"),
+      ]}
     />
   );
 }

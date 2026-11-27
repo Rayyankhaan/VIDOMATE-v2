@@ -2,28 +2,68 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageShell } from "@/components/ui/PageShell";
 import { buildMetadata } from "@/lib/seo/metadata";
+import { ENTITY_DESCRIPTION, SITE, STATIC_PAGE_DATES } from "@/lib/site";
 
 export const metadata: Metadata = buildMetadata({
-  title: "About VidoMate – Multi-Platform Media Downloader",
-  description: "VidoMate is a multi-platform media downloader that extracts verified metadata, available resolutions and real downloadable files where permitted.",
+  title: "About VidoMate – Architecture & Privacy",
+  description:
+    "Learn how VidoMate verifies public video links, packages real resolutions with FFmpeg, and enforces strict DRM, privacy, and copyright rules.",
   path: "/about",
 });
 
 export default function AboutPage() {
   return (
-    <PageShell title="About VidoMate" intro="Your Videos. Your Way. Anywhere." crumbs={[{ name: "Home", href: "/" }, { name: "About", href: "/about" }]}>
-      <h2>What VidoMate does</h2>
+    <PageShell
+      title="About VidoMate"
+      intro={`Maintained by ${SITE.author} · Updated ${STATIC_PAGE_DATES.about}`}
+      crumbs={[
+        { name: "Home", href: "/" },
+        { name: "About", href: "/about" },
+      ]}
+    >
+      <h2>Who maintains VidoMate</h2>
+      <p>{ENTITY_DESCRIPTION}</p>
       <p>
-        VidoMate is a multi-platform media downloader. Paste a public link from YouTube, Instagram, Facebook, TikTok, Pinterest, Reddit, Threads or Dailymotion and VidoMate identifies the platform, retrieves verified details (title, creator, thumbnail and duration where available), detects genuinely available formats and resolutions, and prepares downloadable files.
+        Built and maintained by the <strong>{SITE.author}</strong>, VidoMate focuses on technical accuracy, transparent
+        media stream detection, and zero-bloat web performance across mobile and desktop browsers.
       </p>
-      <h2>What VidoMate does not do</h2>
+
+      <h2>How VidoMate processes public links</h2>
       <p>
-        VidoMate does not bypass DRM, private accounts, logins or paywalls, and it never fabricates resolutions or fake download links. When a platform restricts unauthenticated access or offers no public stream, VidoMate tells you plainly and links you to the original post.
+        When you submit a public URL from YouTube, Instagram, Facebook, TikTok, Pinterest, Reddit, Threads, or
+        Dailymotion, VidoMate validates the host against a strict domain allowlist and verifies public IP DNS resolution
+        to block SSRF abuse. Our server-side adapters then inspect verified metadata and genuinely available stream
+        containers, invoking FFmpeg only when HLS playlists or separated DASH audio/video tracks need lossless
+        faststart MP4 muxing.
       </p>
-      <h2>Privacy &amp; creators&apos; rights</h2>
-      <p>Creators own their work. Submitted links are never stored permanently, temporary download files expire automatically after 15 minutes, and you should only download media you own or have permission to save.</p>
+
+      <h2>Strict technical &amp; legal boundaries</h2>
       <p>
-        Questions? Visit the <Link href="/contact">contact page</Link>, or read our <Link href="/privacy">Privacy Policy</Link> and <Link href="/terms">Terms of Service</Link>.
+        VidoMate never bypasses DRM, private accounts, paywalls, or authentication walls, and never fabricates
+        unavailable resolutions or upscales low-resolution video. When a platform restricts unauthenticated requests or
+        exposes metadata without direct media streams, VidoMate reports that status transparently and links to official
+        creator or offline options.
+      </p>
+
+      <h2>Security &amp; data minimization</h2>
+      <ul>
+        <li>Domain allowlist validation and public-IP DNS checks on every request and redirect hop.</li>
+        <li>250 MB processing cap and 15-minute automatic expiry for temporary download tokens and buffers.</li>
+        <li>Zero permanent storage of submitted URLs or downloaded files on VidoMate servers.</li>
+      </ul>
+
+      <h2>Contact &amp; policies</h2>
+      <p>
+        Have feedback, integration questions, or a copyright concern? Visit our{" "}
+        <Link href="/contact">Contact page</Link>
+        {SITE.contactEmail ? (
+          <>
+            {" "}
+            or email <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>
+          </>
+        ) : null}
+        , submit a takedown via our <Link href="/dmca">DMCA &amp; Copyright Policy</Link>, or review our{" "}
+        <Link href="/privacy">Privacy Policy</Link> and <Link href="/terms">Terms of Service</Link>.
       </p>
     </PageShell>
   );

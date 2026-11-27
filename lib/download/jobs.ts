@@ -6,7 +6,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
-import { BROWSER_UA } from "@/lib/utils/http";
+import { BROWSER_UA, fetchPublicWithRedirects } from "@/lib/utils/http";
 import { assertPublicUrl } from "@/lib/validation/ssrf";
 import { getDownloadEntry, type DownloadEntry } from "./tokens";
 
@@ -68,11 +68,8 @@ async function runProxyJob(job: DownloadJob, entry: DownloadEntry): Promise<void
   job.stage = "Connecting to media source…";
   job.progress = 5;
 
-  const res = await fetch(entry.url, {
-    method: "GET",
+  const { response: res } = await fetchPublicWithRedirects(entry.url, {
     headers: { "User-Agent": BROWSER_UA, ...entry.headers },
-    redirect: "follow",
-    cache: "no-store",
     signal: AbortSignal.timeout(120_000),
   });
 

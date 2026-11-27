@@ -1,9 +1,16 @@
 import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
+import { AdSenseScript } from "@/components/ads/AdSenseScript";
+import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
+import { ConsentBanner } from "@/components/consent/ConsentBanner";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { SITE } from "@/lib/site";
 import "./globals.css";
+
+const verification: Metadata["verification"] = {};
+if (SITE.googleVerification) verification.google = SITE.googleVerification;
+if (SITE.bingVerification) verification.other = { "msvalidate.01": SITE.bingVerification };
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -13,6 +20,8 @@ export const metadata: Metadata = {
   },
   description: SITE.description,
   applicationName: SITE.name,
+  authors: [{ name: SITE.author }],
+  ...(Object.keys(verification).length > 0 ? { verification } : {}),
   openGraph: { type: "website", siteName: SITE.name, locale: "en_US" },
   twitter: { card: "summary_large_image" },
 };
@@ -20,7 +29,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#0d1121",
+  themeColor: "#06070d",
 };
 
 const THEME_SCRIPT = `try{var t=localStorage.getItem('vm-theme');document.documentElement.dataset.theme=t==='light'?'light':'dark'}catch(e){document.documentElement.dataset.theme='dark'}`;
@@ -47,7 +56,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Header />
         <main id="main">{children}</main>
         <Footer />
+        <ConsentBanner />
         <Analytics />
+        {SITE.gaMeasurementId && <GoogleAnalytics measurementId={SITE.gaMeasurementId} />}
+        {SITE.adsenseClient && <AdSenseScript client={SITE.adsenseClient} />}
       </body>
     </html>
   );

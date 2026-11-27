@@ -4,6 +4,7 @@ import { AlertCircle, ArrowUpRight, CheckCircle2, Download, EyeOff, Loader2, Pla
 import { motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { PlatformIcon } from "@/components/ui/PlatformIcon";
+import { trackEvent } from "@/lib/analytics/events";
 import { PLATFORMS } from "@/lib/platforms/catalog";
 import { formatBytes, formatDuration, isHttpsUrl } from "@/lib/utils/format";
 import type { AnalysisResult, MediaFormat } from "@/types/media";
@@ -68,6 +69,7 @@ export function ResultCard({ result }: { result: AnalysisResult }) {
   async function startDownload(format: MediaFormat) {
     stopPolling();
     setJob({ phase: "working", formatId: format.id, progress: 4, stage: "Starting download job…" });
+    trackEvent("download_click", { platform: platform.id, quality: format.quality ?? "auto", container: format.container ?? "mp4" });
 
     try {
       const res = await fetch("/api/download", {
@@ -77,6 +79,7 @@ export function ResultCard({ result }: { result: AnalysisResult }) {
       });
       const init = (await res.json()) as { jobId?: string; error?: string; progress?: number; stage?: string };
       if (!res.ok || !init.jobId) {
+        trackEvent("analyze_error", { platform: platform.id, reason: "init_failed" });
         setJob({ phase: "error", formatId: format.id, message: init.error || "Could not start download job." });
         return;
       }
@@ -99,6 +102,7 @@ export function ResultCard({ result }: { result: AnalysisResult }) {
 
           if (!poll.ok) {
             stopPolling();
+            trackEvent("analyze_error", { platform: platform.id, reason: "poll_failed" });
             setJob({ phase: "error", formatId: format.id, message: data.error || "Job status check failed." });
             return;
           }
@@ -106,6 +110,7 @@ export function ResultCard({ result }: { result: AnalysisResult }) {
           if (data.status === "completed" && data.downloadUrl) {
             stopPolling();
             const filename = data.filename || "vidomate-download.mp4";
+            trackEvent("download_complete", { platform: platform.id, quality: format.quality ?? "auto", container: format.container ?? "mp4" });
             setJob({
               phase: "ready",
               formatId: format.id,
@@ -119,6 +124,7 @@ export function ResultCard({ result }: { result: AnalysisResult }) {
 
           if (data.status === "failed") {
             stopPolling();
+            trackEvent("analyze_error", { platform: platform.id, reason: "processing_failed" });
             setJob({ phase: "error", formatId: format.id, message: data.error || "Media processing failed." });
             return;
           }
@@ -131,10 +137,12 @@ export function ResultCard({ result }: { result: AnalysisResult }) {
           });
         } catch {
           stopPolling();
+          trackEvent("analyze_error", { platform: platform.id, reason: "poll_network" });
           setJob({ phase: "error", formatId: format.id, message: "Lost connection while checking processing progress." });
         }
       }, 450);
     } catch {
+      trackEvent("analyze_error", { platform: platform.id, reason: "start_network" });
       setJob({ phase: "error", formatId: format.id, message: "Network error starting download." });
     }
   }

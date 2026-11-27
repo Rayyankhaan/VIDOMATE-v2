@@ -2,7 +2,7 @@ import { spawn } from "node:child_process";
 import { NextResponse, type NextRequest } from "next/server";
 import { createDownloadJob } from "@/lib/download/jobs";
 import { getDownloadEntry } from "@/lib/download/tokens";
-import { BROWSER_UA } from "@/lib/utils/http";
+import { BROWSER_UA, fetchPublicWithRedirects } from "@/lib/utils/http";
 import { clientKey, rateLimit } from "@/lib/utils/rateLimit";
 import { isSameOrigin, readJson } from "@/lib/utils/request";
 import { assertPublicUrl } from "@/lib/validation/ssrf";
@@ -219,11 +219,8 @@ export async function GET(req: NextRequest) {
   if (range) reqHeaders.Range = range;
 
   try {
-    const upstream = await fetch(entry.url, {
-      method: "GET",
+    const { response: upstream } = await fetchPublicWithRedirects(entry.url, {
       headers: reqHeaders,
-      redirect: "follow",
-      cache: "no-store",
       signal: AbortSignal.any([req.signal, AbortSignal.timeout(30_000)]),
     });
 

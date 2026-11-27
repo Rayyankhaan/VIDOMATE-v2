@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { CookieSettingsButton } from "@/components/consent/CookieSettingsButton";
 import { Logo } from "@/components/ui/Logo";
 import { PLATFORM_LIST } from "@/lib/platforms/catalog";
-import { SITE } from "@/lib/site";
+import { ENTITY_DESCRIPTION, SITE } from "@/lib/site";
 
 export function Footer() {
   return (
@@ -9,8 +10,9 @@ export function Footer() {
       <div className="container-x grid gap-10 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Logo />
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">
-            {SITE.tagline} VidoMate helps you check media links and find official, authorized options. We respect each platform&apos;s terms and creators&apos; rights.
+          <p className="mt-4 max-w-sm text-sm leading-relaxed text-muted">{ENTITY_DESCRIPTION}</p>
+          <p className="mt-3 text-xs text-muted">
+            Maintained by <span className="text-fg/90">{SITE.author}</span> · Updated <time dateTime={SITE.updatedAt}>{SITE.updatedAt}</time>
           </p>
         </div>
 
@@ -27,12 +29,14 @@ export function Footer() {
           </ul>
         </nav>
 
-        <nav aria-label="Company">
-          <h2 className="text-sm font-semibold text-fg">Company</h2>
+        <nav aria-label="Company & Legal">
+          <h2 className="text-sm font-semibold text-fg">Company &amp; Legal</h2>
           <ul className="mt-4 space-y-2 text-sm text-muted">
             {[
-              ["/about", "About"],
-              ["/contact", "Contact"],
+              ["/guides", "Video Guides"],
+              ["/about", "About VidoMate"],
+              ["/contact", "Contact Us"],
+              ["/dmca", "DMCA & Copyright"],
               ["/privacy", "Privacy Policy"],
               ["/terms", "Terms of Service"],
             ].map(([href, label]) => (
@@ -42,6 +46,9 @@ export function Footer() {
                 </Link>
               </li>
             ))}
+            <li>
+              <CookieSettingsButton />
+            </li>
           </ul>
         </nav>
       </div>
@@ -49,7 +56,7 @@ export function Footer() {
       <div className="border-t border-fg/10">
         <div className="container-x flex flex-col gap-2 py-6 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} VidoMate. All rights reserved.</p>
-          <p>VidoMate is not affiliated with or endorsed by any platform listed. All trademarks belong to their owners.</p>
+          <p>Only download content you own or have permission to save. All trademarks belong to their owners.</p>
         </div>
       </div>
     </footer>
