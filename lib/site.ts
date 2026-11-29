@@ -12,7 +12,7 @@ function resolveSiteUrl(): string {
 
   if (isVercelProd && !configured) {
     throw new Error(
-      "NEXT_PUBLIC_SITE_URL must be set in Vercel production environment variables (e.g. https://vidomate-v2.vercel.app)."
+      "NEXT_PUBLIC_SITE_URL must be set in Vercel production environment variables (e.g. https://vidomate.vercel.app)."
     );
   }
 
@@ -27,7 +27,7 @@ function resolveSiteUrl(): string {
     return `https://${process.env.VERCEL_URL}`.replace(/\/$/, "");
   }
 
-  return "https://vidomate-v2.vercel.app";
+  return "https://vidomate.vercel.app";
 }
 
 function parseSameAs(raw?: string): string[] {
@@ -69,10 +69,6 @@ export const SITE = {
   adsEnabled: process.env.NEXT_PUBLIC_ADS_ENABLED === "true",
   adNetwork: parseAdNetwork(process.env.NEXT_PUBLIC_AD_NETWORK),
   adsenseClient: (process.env.NEXT_PUBLIC_ADSENSE_CLIENT || "").trim(),
-  adsterraKeyTop: (process.env.NEXT_PUBLIC_ADSTERRA_KEY_TOP || "").trim(),
-  adsterraKeyMid: (process.env.NEXT_PUBLIC_ADSTERRA_KEY_MID || "").trim(),
-  adsterraKeyBottom: (process.env.NEXT_PUBLIC_ADSTERRA_KEY_BOTTOM || "").trim(),
-  adsterraScriptHost: (process.env.NEXT_PUBLIC_ADSTERRA_HOST || "").trim(),
   monetagZoneTop: (process.env.NEXT_PUBLIC_MONETAG_ZONE_TOP || "").trim(),
   monetagZoneMid: (process.env.NEXT_PUBLIC_MONETAG_ZONE_MID || "").trim(),
   monetagZoneBottom: (process.env.NEXT_PUBLIC_MONETAG_ZONE_BOTTOM || "").trim(),

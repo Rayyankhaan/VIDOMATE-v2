@@ -1,7 +1,7 @@
 import "server-only";
 import { assertPublicUrl } from "@/lib/validation/ssrf";
 
-const UA = "VidoMate/1.0 (+https://vidomate-v2.vercel.app; link metadata lookup)";
+const UA = "VidoMate/1.0 (+https://vidomate.vercel.app; link metadata lookup)";
 export const BROWSER_UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36";
 const MAX_BYTES = 1_000_000;

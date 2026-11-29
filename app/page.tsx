@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { AdSlot } from "@/components/ads/AdSlot";
+import { AdsterraNativeBanner } from "@/components/ads/AdsterraNativeBanner";
+import { AdsterraResponsiveBanner } from "@/components/ads/AdsterraResponsiveBanner";
 import { FAQ } from "@/components/home/FAQ";
 import { Features } from "@/components/home/Features";
 import { Hero } from "@/components/home/Hero";
@@ -45,15 +46,14 @@ export default function HomePage() {
         ]}
       />
       <Hero />
-      <AdSlot placement="below-tool" className="pt-8" />
+      <AdsterraNativeBanner className="pt-8" />
       <div className="below-fold">
         <PlatformGrid />
         <PopularTools />
-        <AdSlot placement="in-content" className="pt-16" />
+        <AdsterraResponsiveBanner className="pt-16" placement="homepage-mid" />
         <HowItWorks />
         <Features />
         <FAQ faqs={HOME_FAQS} />
-        <AdSlot placement="footer" className="pt-16" />
       </div>
     </>
   );

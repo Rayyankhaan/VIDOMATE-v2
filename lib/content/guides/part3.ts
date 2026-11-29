@@ -225,7 +225,7 @@ export const GUIDES_PART_3: GuideItem[] = [
       {
         heading: "Saving VidoMate cleanly to your Android Home Screen",
         paragraphs: [
-          "If you back up creator clips regularly, tap Chrome's three-dot menu → Add to Home screen while visiting vidomate-v2.vercel.app for one-tap access straight from your launcher without cluttering memory.",
+          "If you back up creator clips regularly, tap Chrome's three-dot menu → Add to Home screen while visiting vidomate.vercel.app for one-tap access straight from your launcher without cluttering memory.",
         ],
       },
     ],

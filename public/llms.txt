@@ -2,7 +2,7 @@
 
 > Multi-platform public media link analyzer and downloader. Paste a public video, Reel, pin, or post URL to inspect verified metadata, detect genuinely available streams and resolutions, and save compatible media files without bypassing DRM, logins, or private accounts.
 
-Canonical Website: https://vidomate-v2.vercel.app
+Canonical Website: https://vidomate.vercel.app
 Author / Maintainer: VidoMate Engineering Team
 Last Updated: 2026-11-27
 
@@ -16,34 +16,34 @@ Last Updated: 2026-11-27
 
 ## Supported Platforms
 
-- [YouTube Downloader](https://vidomate-v2.vercel.app/youtube): Public watch links, youtu.be short links, YouTube Shorts, and YouTube Music metadata. Direct MP4/M4A downloads depend on configured server extraction credentials; when blocked by upstream bot checks, VidoMate reports metadata honestly and links to YouTube's official saving options.
-- [TikTok Downloader](https://vidomate-v2.vercel.app/tiktok): Public TikTok video links and vm.tiktok.com / vt.tiktok.com short links. Supports HD MP4, Standard MP4, Original MP4, Photo slides, and MP3 audio where exposed.
-- [Instagram Downloader](https://vidomate-v2.vercel.app/instagram): Public Reels, video posts, photo posts, and IGTV links. Stories and private accounts require login and are explicitly unsupported.
-- [Facebook Downloader](https://vidomate-v2.vercel.app/facebook): Public Facebook video posts, Watch links, Reels, and fb.watch short links (HD/SD MP4 where exposed publicly).
-- [Pinterest Downloader](https://vidomate-v2.vercel.app/pinterest): Public pin links and pin.it short links for video pins (MP4) and original-resolution pin images.
-- [Reddit Downloader](https://vidomate-v2.vercel.app/reddit): Public Reddit posts, redd.it short links, and share links; muxes Reddit video + audio streams into MP4 via FFmpeg when publicly exposed or OAuth is configured.
-- [Threads Media Viewer & Downloader](https://vidomate-v2.vercel.app/threads): Public threads.net and threads.com single post links for publicly exposed video or photo assets.
-- [Dailymotion Downloader](https://vidomate-v2.vercel.app/dailymotion): Public Dailymotion videos and dai.ly links; parses HLS master playlists and remuxes multi-resolution MP4 files via FFmpeg.
+- [YouTube Downloader](https://vidomate.vercel.app/youtube): Public watch links, youtu.be short links, YouTube Shorts, and YouTube Music metadata. Direct MP4/M4A downloads depend on configured server extraction credentials; when blocked by upstream bot checks, VidoMate reports metadata honestly and links to YouTube's official saving options.
+- [TikTok Downloader](https://vidomate.vercel.app/tiktok): Public TikTok video links and vm.tiktok.com / vt.tiktok.com short links. Supports HD MP4, Standard MP4, Original MP4, Photo slides, and MP3 audio where exposed.
+- [Instagram Downloader](https://vidomate.vercel.app/instagram): Public Reels, video posts, photo posts, and IGTV links. Stories and private accounts require login and are explicitly unsupported.
+- [Facebook Downloader](https://vidomate.vercel.app/facebook): Public Facebook video posts, Watch links, Reels, and fb.watch short links (HD/SD MP4 where exposed publicly).
+- [Pinterest Downloader](https://vidomate.vercel.app/pinterest): Public pin links and pin.it short links for video pins (MP4) and original-resolution pin images.
+- [Reddit Downloader](https://vidomate.vercel.app/reddit): Public Reddit posts, redd.it short links, and share links; muxes Reddit video + audio streams into MP4 via FFmpeg when publicly exposed or OAuth is configured.
+- [Threads Media Viewer & Downloader](https://vidomate.vercel.app/threads): Public threads.net and threads.com single post links for publicly exposed video or photo assets.
+- [Dailymotion Downloader](https://vidomate.vercel.app/dailymotion): Public Dailymotion videos and dai.ly links; parses HLS master playlists and remuxes multi-resolution MP4 files via FFmpeg.
 
 ## Specialized Tools
 
-- [YouTube Shorts](https://vidomate-v2.vercel.app/youtube/shorts)
-- [YouTube to MP4](https://vidomate-v2.vercel.app/youtube/to-mp4)
-- [Instagram Reels Downloader](https://vidomate-v2.vercel.app/instagram/reels-downloader)
-- [Instagram Video Downloader](https://vidomate-v2.vercel.app/instagram/video-downloader)
-- [TikTok Video Downloader](https://vidomate-v2.vercel.app/tiktok/video-downloader)
-- [TikTok No Watermark](https://vidomate-v2.vercel.app/tiktok/no-watermark)
-- [TikTok to MP3](https://vidomate-v2.vercel.app/tiktok/to-mp3)
-- [Facebook Reels Downloader](https://vidomate-v2.vercel.app/facebook/reels-downloader)
-- [Pinterest Video Downloader](https://vidomate-v2.vercel.app/pinterest/video-downloader)
-- [Reddit Video Downloader](https://vidomate-v2.vercel.app/reddit/video-downloader)
-- [Threads Video Downloader](https://vidomate-v2.vercel.app/threads/video-downloader)
-- [Dailymotion Video Downloader](https://vidomate-v2.vercel.app/dailymotion/video-downloader)
+- [YouTube Shorts](https://vidomate.vercel.app/youtube/shorts)
+- [YouTube to MP4](https://vidomate.vercel.app/youtube/to-mp4)
+- [Instagram Reels Downloader](https://vidomate.vercel.app/instagram/reels-downloader)
+- [Instagram Video Downloader](https://vidomate.vercel.app/instagram/video-downloader)
+- [TikTok Video Downloader](https://vidomate.vercel.app/tiktok/video-downloader)
+- [TikTok No Watermark](https://vidomate.vercel.app/tiktok/no-watermark)
+- [TikTok to MP3](https://vidomate.vercel.app/tiktok/to-mp3)
+- [Facebook Reels Downloader](https://vidomate.vercel.app/facebook/reels-downloader)
+- [Pinterest Video Downloader](https://vidomate.vercel.app/pinterest/video-downloader)
+- [Reddit Video Downloader](https://vidomate.vercel.app/reddit/video-downloader)
+- [Threads Video Downloader](https://vidomate.vercel.app/threads/video-downloader)
+- [Dailymotion Video Downloader](https://vidomate.vercel.app/dailymotion/video-downloader)
 
 ## Documentation & Policies
 
-- [About VidoMate](https://vidomate-v2.vercel.app/about)
-- [Privacy Policy](https://vidomate-v2.vercel.app/privacy)
-- [Terms of Service](https://vidomate-v2.vercel.app/terms)
-- [DMCA & Copyright Policy](https://vidomate-v2.vercel.app/dmca)
-- [Contact & Copyright Requests](https://vidomate-v2.vercel.app/contact)
+- [About VidoMate](https://vidomate.vercel.app/about)
+- [Privacy Policy](https://vidomate.vercel.app/privacy)
+- [Terms of Service](https://vidomate.vercel.app/terms)
+- [DMCA & Copyright Policy](https://vidomate.vercel.app/dmca)
+- [Contact & Copyright Requests](https://vidomate.vercel.app/contact)
