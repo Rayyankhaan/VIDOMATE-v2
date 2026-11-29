@@ -21,7 +21,22 @@ const TABS: { key: FilterKey; label: string }[] = [
 
 const MORE_PLATFORMS = new Set<PlatformId>(["pinterest", "reddit", "threads", "dailymotion"]);
 
-export function PopularTools() {
+export interface LocalizedToolCardLabel {
+  name: string;
+  lead: string;
+}
+
+export function PopularTools({
+  heading,
+  subheading,
+  localePrefix = "",
+  toolLabels,
+}: {
+  heading?: string;
+  subheading?: string;
+  localePrefix?: string;
+  toolLabels?: Record<string, LocalizedToolCardLabel>;
+}) {
   const [filter, setFilter] = useState<FilterKey>("popular");
 
   const items = TOOLS.filter((t) => {
@@ -35,9 +50,9 @@ export function PopularTools() {
       <div className="flex flex-col justify-between gap-5 lg:flex-row lg:items-end">
         <div className="max-w-xl">
           <h2 id="popular-heading" className="text-3xl font-bold tracking-tight">
-            Specialized downloader tools
+            {heading ?? "Specialized downloader tools"}
           </h2>
-          <p className="mt-2 text-muted">Filter by platform or jump directly to a dedicated format tool.</p>
+          <p className="mt-2 text-muted">{subheading ?? "Filter by platform or jump directly to a dedicated format tool."}</p>
         </div>
 
         <div
@@ -74,23 +89,27 @@ export function PopularTools() {
       </div>
 
       <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((t) => (
-          <li key={toolPath(t)}>
-            <Link
-              href={toolPath(t)}
-              className="card group flex h-full items-start gap-4 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-primary/50"
-            >
-              <PlatformIcon id={t.platform} size={38} />
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="truncate font-semibold text-fg">{t.name}</span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
+        {items.map((t) => {
+          const path = toolPath(t);
+          const custom = toolLabels?.[path];
+          return (
+            <li key={path}>
+              <Link
+                href={`${localePrefix}${path}`}
+                className="card group flex h-full items-start gap-4 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-primary/50"
+              >
+                <PlatformIcon id={t.platform} size={38} />
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="truncate font-semibold text-fg">{custom?.name ?? t.name}</span>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-muted transition group-hover:translate-x-0.5 group-hover:text-primary" aria-hidden="true" />
+                  </div>
+                  <span className="mt-1.5 block text-sm leading-relaxed text-muted">{custom?.lead ?? t.lead}</span>
                 </div>
-                <span className="mt-1.5 block text-sm leading-relaxed text-muted">{t.lead}</span>
-              </div>
-            </Link>
-          </li>
-        ))}
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

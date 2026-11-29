@@ -6,7 +6,7 @@ export const GUIDES_PART_1: GuideItem[] = [
     title: "How to Save Instagram Reels in HD MP4 Without Losing Quality",
     seoTitle: "How to Save Instagram Reels in HD MP4",
     description:
-      "Learn how to save public Instagram Reels in clean HD MP4 without screen-recording artifacts, understand privacy boundaries, and keep mobile playback smooth.",
+      "Save public Instagram Reels in clean HD MP4 without screen-recording artifacts, understand privacy boundaries, and keep mobile playback smooth.",
     category: "Platform How-To",
     platform: "instagram",
     readingTime: "6 min read",

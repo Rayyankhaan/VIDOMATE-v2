@@ -9,6 +9,7 @@ import { PlatformGrid } from "@/components/home/PlatformGrid";
 import { PopularTools } from "@/components/home/PopularTools";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { HOME_FAQS } from "@/lib/content/home";
+import { homeAlternates } from "@/lib/i18n";
 import { faqLd, siteLd, webAppLd } from "@/lib/seo/jsonld";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { SITE } from "@/lib/site";
@@ -19,6 +20,7 @@ export const metadata: Metadata = buildMetadata({
   description:
     "Paste a public video link from TikTok, Dailymotion, Pinterest, Instagram, Facebook, Reddit, Threads or YouTube to check resolutions and download MP4s.",
   path: "/",
+  languages: homeAlternates(),
   keywords: [
     "video downloader",
     "TikTok video downloader",

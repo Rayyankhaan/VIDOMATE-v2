@@ -324,7 +324,7 @@ export const INSTAGRAM_TOOLS: ToolPage[] = [
     name: "Instagram Carousel Downloader",
     seoTitle: "Instagram Carousel Downloader – Lead Slide",
     description:
-      "Inspect public Instagram carousel /p/ posts and save the exposed lead HD photo JPG or MP4 video cleanly without login.",
+      "Inspect public Instagram carousel /p/ posts and save the exposed lead HD photo JPG or MP4 video cleanly without account login.",
     h1: "Instagram Carousel Downloader",
     lead: "Save the exposed lead photo or video slide from public Instagram carousel posts cleanly.",
     updatedAt: "2026-11-27",
@@ -423,7 +423,7 @@ export const INSTAGRAM_TOOLS: ToolPage[] = [
     name: "Instagram IGTV Downloader",
     seoTitle: "Instagram IGTV Downloader – Long Video MP4",
     description:
-      "Download legacy public Instagram /tv/ (IGTV) long-form videos in native HD MP4 with audio directly without login.",
+      "Download legacy public Instagram /tv/ (IGTV) long-form videos in native HD MP4 with synchronized audio directly without login.",
     h1: "Instagram IGTV Downloader",
     lead: "Save legacy public Instagram IGTV (/tv/) long-form videos as standard MP4 files with sound.",
     updatedAt: "2026-11-27",
@@ -523,7 +523,7 @@ export const INSTAGRAM_TOOLS: ToolPage[] = [
     name: "Instagram Story Downloader",
     seoTitle: "Instagram Story Downloader – Info & Backup",
     description:
-      "Learn why public unauthenticated tools cannot fetch Instagram Stories and how to back up your own Stories natively.",
+      "Learn why public unauthenticated tools cannot fetch Instagram Stories and how to back up your own Stories natively in-app.",
     h1: "Instagram Story Downloader",
     lead: "Instagram Stories require authenticated login sessions—save your own Stories directly in Instagram Archive.",
     updatedAt: "2026-11-27",

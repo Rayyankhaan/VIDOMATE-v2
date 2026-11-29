@@ -111,7 +111,7 @@ export const SOCIAL_TOOLS: ToolPage[] = [
     name: "Facebook Reels Downloader",
     seoTitle: "Facebook Reels Downloader – HD Vertical MP4",
     description:
-      "Save public Facebook Reels in native vertical HD or SD MP4 with audio directly from /reel/ and fb.watch share URLs.",
+      "Save public Facebook Reels in native vertical HD or SD MP4 with synchronized audio directly from /reel/ and fb.watch share URLs.",
     h1: "Facebook Reels Downloader",
     lead: "Download public vertical Facebook Reels as clean HD or SD MP4 files with original audio.",
     updatedAt: "2026-11-27",
@@ -199,7 +199,7 @@ export const SOCIAL_TOOLS: ToolPage[] = [
     name: "Facebook Media Preview & Downloader",
     seoTitle: "Facebook Media Viewer & MP4 Downloader",
     description:
-      "Preview public Facebook video metadata, title, thumbnail, and available HD or SD MP4 streams before downloading.",
+      "Preview public Facebook video metadata, title, cover thumbnail, and real HD or SD MP4 streams cleanly before downloading.",
     h1: "Facebook Media Preview & Downloader",
     lead: "Inspect public Facebook video previews and choose between genuine HD and SD MP4 streams.",
     updatedAt: "2026-11-27",
@@ -550,7 +550,7 @@ export const SOCIAL_TOOLS: ToolPage[] = [
     name: "Reddit Post & Media Preview",
     seoTitle: "Reddit Media Preview & MP4 Video Saver",
     description:
-      "Preview public Reddit post title, subreddit, thumbnail, and available FFmpeg-muxed MP4 or GIF files before downloading.",
+      "Preview public Reddit post title, subreddit, thumbnail, and available FFmpeg-muxed MP4 or native GIF files before downloading.",
     h1: "Reddit Post & Media Preview",
     lead: "Verify public Reddit post media, crosspost sources, audio presence, and resolution before saving.",
     updatedAt: "2026-11-27",
@@ -815,7 +815,7 @@ export const SOCIAL_TOOLS: ToolPage[] = [
     name: "Pinterest GIF Downloader",
     seoTitle: "Pinterest GIF Downloader – Animated Pins",
     description:
-      "Save animated GIF Pins and looping visual Pins from public Pinterest links in native .gif or crisp MP4 format.",
+      "Save animated GIF Pins and looping visual Pins from public Pinterest and pin.it links cleanly in native .gif or crisp MP4.",
     h1: "Pinterest GIF Downloader",
     lead: "Download animated GIFs and short visual loops from public Pinterest Pins cleanly.",
     updatedAt: "2026-11-27",
@@ -979,7 +979,7 @@ export const SOCIAL_TOOLS: ToolPage[] = [
     name: "Threads Photo Downloader",
     seoTitle: "Threads Photo Downloader – Original JPG",
     description:
-      "Save crisp original JPG photos from public Threads posts on threads.net and threads.com without screenshots or login.",
+      "Save crisp original JPG photos from public Threads posts on threads.net and threads.com without screenshots or account login.",
     h1: "Threads Photo Downloader",
     lead: "Download full-resolution public Threads photos in clean JPG format without mobile UI borders.",
     updatedAt: "2026-11-27",
@@ -1299,7 +1299,7 @@ export const SOCIAL_TOOLS: ToolPage[] = [
     name: "Dailymotion Stream & Quality Inspector",
     seoTitle: "Dailymotion Stream Viewer & MP4 Saver",
     description:
-      "Inspect public Dailymotion video metadata, genuine exposed HLS resolutions, and preview before downloading as MP4.",
+      "Inspect public Dailymotion video metadata, genuine exposed HLS resolutions, and preview details before packaging as MP4.",
     h1: "Dailymotion Stream & Quality Inspector",
     lead: "Verify public Dailymotion video resolutions and preview details before packaging into MP4.",
     updatedAt: "2026-11-27",

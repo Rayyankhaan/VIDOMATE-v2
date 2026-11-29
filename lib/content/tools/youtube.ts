@@ -648,7 +648,7 @@ export const YOUTUBE_TOOLS: ToolPage[] = [
     name: "YouTube Thumbnail Downloader",
     seoTitle: "YouTube Thumbnail Downloader – HD 1280×720",
     description:
-      "Download crisp 1280×720 HD and 480×360 JPG video thumbnails from any public YouTube video or Short directly in seconds.",
+      "Download crisp 1280×720 HD and 480×360 JPG cover thumbnails from any public YouTube video or Short directly in your browser.",
     h1: "YouTube Thumbnail Downloader",
     lead: "Save verified 1280×720 HD and 480×360 JPG cover thumbnails from any public YouTube video or Short.",
     updatedAt: "2026-11-27",

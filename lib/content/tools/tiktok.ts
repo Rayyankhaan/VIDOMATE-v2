@@ -321,7 +321,7 @@ export const TIKTOK_TOOLS: ToolPage[] = [
     name: "TikTok Sound Downloader",
     seoTitle: "TikTok Sound Downloader – MP3 from Posts",
     description:
-      "Save original sounds and voiceovers from public TikTok video and /photo/ posts as MP3—just paste the post Share link.",
+      "Save original sounds and voiceovers from public TikTok video and /photo/ posts as MP3 audio—just paste the post Share link.",
     h1: "TikTok Sound Downloader",
     lead: "Grab original TikTok sounds and voice tracks as MP3 directly from public video or photo post URLs.",
     updatedAt: "2026-11-27",

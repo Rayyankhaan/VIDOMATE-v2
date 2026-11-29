@@ -35,7 +35,7 @@ export const PT_DICTIONARY: LocaleDictionary = {
   homeSeo: {
     title: "VidoMate – Baixador de Vídeos, Reels e MP4",
     description:
-      "Cole links públicos do TikTok, Instagram Reels, Facebook, Reddit, Pinterest, Threads, Dailymotion ou YouTube para verificar resoluções reais e baixar em MP4.",
+      "Cole links do TikTok, Instagram Reels, Facebook, Reddit, Pinterest, Threads, Dailymotion ou YouTube para verificar resoluções reais e baixar MP4.",
     platformsHeading: "Oito plataformas em um só estúdio",
     platformsSub: "Escolha qualquer plataforma para acessar seu baixador dedicado e formatos suportados.",
     popularHeading: "Ferramentas populares de download",

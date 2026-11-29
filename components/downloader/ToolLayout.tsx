@@ -75,7 +75,7 @@ export function ToolLayout(p: Props) {
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">{p.lead}</p>
           <div className="mx-auto mt-8 max-w-3xl">
-            <UrlInput platformHint={p.platform} copy={p.heroCopy} />
+            <UrlInput platformHint={p.platform} copy={p.heroCopy} localePrefix={prefix} />
           </div>
           <div className="mt-8">
             <PlatformSelector active={p.platform} localePrefix={prefix} platformNames={p.platformNames} />

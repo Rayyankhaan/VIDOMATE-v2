@@ -42,10 +42,12 @@ export function UrlInput({
   platformHint,
   large = false,
   copy,
+  localePrefix = "",
 }: {
   platformHint?: PlatformId;
   large?: boolean;
   copy?: Partial<LocaleDictionary["hero"]>;
+  localePrefix?: string;
 }) {
   const inputId = useId();
   const hintId = useId();
@@ -241,7 +243,7 @@ export function UrlInput({
               const pastedPlatform = parsed.ok ? detectPlatform(parsed.url) : null;
               trackEvent("paste", { source: "keyboard", platform: pastedPlatform ?? "unknown" });
             }}
-            placeholder="Paste your video URL here..."
+            placeholder={copy?.placeholder ?? "Paste your video URL here..."}
             aria-describedby={hintId}
             className={`w-full min-w-0 rounded-xl border border-fg/10 bg-bg/80 px-3.5 pr-24 text-fg placeholder:text-muted/70 focus:border-primary/60 focus:outline-none focus:ring-2 focus:ring-primary/30 sm:px-4 ${large ? "h-14 text-base" : "h-12 text-sm"}`}
           />
@@ -317,7 +319,7 @@ export function UrlInput({
       {mismatch && (
         <p className="mt-2 text-center text-sm text-muted">
           This looks like a {PLATFORMS[mismatch].name} link.{" "}
-          <Link href={`/${mismatch}`} className="text-accent underline-offset-4 hover:underline">
+          <Link href={`${localePrefix}/${mismatch}`} className="text-accent underline-offset-4 hover:underline">
             Visit the {PLATFORMS[mismatch].name} page
           </Link>{" "}
           — or just press Download video.

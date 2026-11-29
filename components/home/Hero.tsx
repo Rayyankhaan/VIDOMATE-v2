@@ -3,8 +3,17 @@
 import { motion } from "motion/react";
 import { PlatformSelector } from "@/components/downloader/PlatformSelector";
 import { UrlInput } from "@/components/downloader/UrlInput";
+import type { LocaleDictionary } from "@/lib/i18n/types";
 
-export function Hero() {
+export function Hero({
+  copy,
+  localePrefix = "",
+  platformNames,
+}: {
+  copy?: LocaleDictionary["hero"];
+  localePrefix?: string;
+  platformNames?: Record<string, string>;
+}) {
   return (
     <section id="downloader-input" className="hero-glow studio-grid relative overflow-hidden border-b border-fg/10">
       <div className="container-x py-16 text-center sm:py-24">
@@ -14,13 +23,14 @@ export function Hero() {
           transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
         >
           <p className="mx-auto mb-4 text-xs font-semibold tracking-[0.18em] text-accent">
-            ALL-IN-ONE VIDEO DOWNLOADER
+            {copy?.eyebrow ?? "ALL-IN-ONE VIDEO DOWNLOADER"}
           </p>
           <h1 className="mx-auto max-w-3xl text-4xl font-extrabold tracking-tight sm:text-6xl">
-            Download videos. <span className="gradient-text">Anywhere.</span>
+            {copy?.titlePart1 ?? "Download videos. "}
+            <span className="gradient-text">{copy?.titleHighlight ?? "Anywhere."}</span>
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
-            Your favorite videos, photos and reels in one place.
+            {copy?.subtitle ?? "Your favorite videos, photos and reels in one place."}
           </p>
         </motion.div>
 
@@ -30,7 +40,7 @@ export function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.06, ease: [0.16, 1, 0.3, 1] }}
         >
-          <UrlInput large />
+          <UrlInput large copy={copy} localePrefix={localePrefix} />
         </motion.div>
 
         <motion.div
@@ -39,9 +49,9 @@ export function Hero() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
         >
-          <PlatformSelector />
+          <PlatformSelector localePrefix={localePrefix} platformNames={platformNames} />
           <p className="mt-6 text-xs font-medium tracking-wide text-muted">
-            Fast <span aria-hidden="true">·</span> Simple <span aria-hidden="true">·</span> Mobile-friendly
+            {copy?.fastSimpleMobile ?? "Fast · Simple · Mobile-friendly"}
           </p>
         </motion.div>
       </div>

@@ -15,9 +15,9 @@ export function LogoMark({ size = 36 }: { size?: number }) {
   );
 }
 
-export function Logo({ className = "" }: { className?: string }) {
+export function Logo({ className = "", href = "/" }: { className?: string; href?: string }) {
   return (
-    <Link href="/" aria-label="VidoMate home" className={`inline-flex items-center gap-2.5 ${className}`}>
+    <Link href={href} aria-label="VidoMate home" className={`inline-flex items-center gap-2.5 ${className}`}>
       <LogoMark />
       <span className="text-xl font-bold tracking-tight">
         <span className="text-primary">Vido</span>
