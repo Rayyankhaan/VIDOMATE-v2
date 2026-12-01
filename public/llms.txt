@@ -40,6 +40,14 @@ Last Updated: 2026-11-27
 - [Threads Video Downloader](https://vidomate.vercel.app/threads/video-downloader)
 - [Dailymotion Video Downloader](https://vidomate.vercel.app/dailymotion/video-downloader)
 
+## Guides & Comparisons
+
+- [Video Downloading Guides Hub](https://vidomate.vercel.app/guides)
+- [VidoMate vs Y2Mate Alternative](https://vidomate.vercel.app/compare/y2mate-alternative)
+- [VidoMate vs SaveFrom Alternative](https://vidomate.vercel.app/compare/savefrom-alternative)
+- [VidoMate vs SnapTik Alternative](https://vidomate.vercel.app/compare/snaptik-alternative)
+- [VidoMate vs Cobalt Alternative](https://vidomate.vercel.app/compare/cobalt-alternative)
+
 ## Documentation & Policies
 
 - [About VidoMate](https://vidomate.vercel.app/about)

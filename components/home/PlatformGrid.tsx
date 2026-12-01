@@ -1,5 +1,5 @@
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
+import { TrackedLink } from "@/components/analytics/TrackedLink";
 import { PlatformIcon } from "@/components/ui/PlatformIcon";
 import type { LocaleDictionary } from "@/lib/i18n/types";
 import { PLATFORM_LIST } from "@/lib/platforms/catalog";
@@ -50,8 +50,10 @@ export function PlatformGrid({
           const ov = platformOverrides?.[p.id];
           return (
             <li key={p.id}>
-              <Link
+              <TrackedLink
                 href={`${localePrefix}/${p.id}`}
+                eventName="platform_selected"
+                eventProps={{ platform: p.id }}
                 className="card group relative flex h-full flex-col justify-between gap-5 overflow-hidden p-6 transition duration-200 hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-glow"
               >
                 <div
@@ -70,7 +72,7 @@ export function PlatformGrid({
                   <ArrowRight className="h-4 w-4 shrink-0 text-primary transition group-hover:translate-x-1" aria-hidden="true" />
                 </div>
                 <p className="text-sm leading-relaxed text-muted">{ov?.blurb ?? p.blurb}</p>
-              </Link>
+              </TrackedLink>
             </li>
           );
         })}
@@ -82,8 +84,10 @@ export function PlatformGrid({
           const ov = platformOverrides?.[p.id];
           return (
             <li key={p.id}>
-              <Link
+              <TrackedLink
                 href={`${localePrefix}/${p.id}`}
+                eventName="platform_selected"
+                eventProps={{ platform: p.id }}
                 className="card group flex h-full flex-col justify-between gap-4 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-primary/50"
               >
                 <div>
@@ -100,7 +104,7 @@ export function PlatformGrid({
                   <p className="mt-3 text-sm leading-relaxed text-muted">{ov?.blurb ?? p.blurb}</p>
                 </div>
                 <span className="border-t border-fg/10 pt-3 font-mono text-[11px] text-muted">{CAPABILITIES[p.id]}</span>
-              </Link>
+              </TrackedLink>
             </li>
           );
         })}

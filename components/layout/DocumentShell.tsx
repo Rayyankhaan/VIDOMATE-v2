@@ -22,14 +22,15 @@ export function DocumentShell({
   const localePrefix = dict ? `/${dict.meta.code}` : "";
   const platformNames = dict ? getPlatformNamesMap(dict) : undefined;
 
-  const gtmSnippet = SITE.gtmId
+  const hasGtm = /^GTM-[A-Z0-9]+$/i.test(SITE.gtmId);
+  const gtmSnippet = hasGtm
     ? `window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\nwindow.gtag = gtag;\ngtag('js', new Date());`
     : "";
 
   return (
     <html lang={lang} dir={dir} data-theme="dark" suppressHydrationWarning>
       <head>
-        {/^GTM-[A-Z0-9]+$/i.test(SITE.gtmId) && (
+        {hasGtm && (
           <>
             <script async src={`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(SITE.gtmId)}`} />
             <script dangerouslySetInnerHTML={{ __html: gtmSnippet }} />
@@ -44,6 +45,17 @@ export function DocumentShell({
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
       <body>
+        {hasGtm && (
+          <noscript>
+            <iframe
+              src={`https://www.googletagmanager.com/ns.html?id=${encodeURIComponent(SITE.gtmId)}`}
+              height="0"
+              width="0"
+              style={{ display: "none", visibility: "hidden" }}
+              title="Google Tag Manager"
+            />
+          </noscript>
+        )}
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-[#0b0f1f]"
@@ -60,9 +72,7 @@ export function DocumentShell({
         />
         <ConsentBanner />
         <Analytics />
-        {SITE.gaMeasurementId && (
-          <GoogleAnalytics measurementId={SITE.gaMeasurementId} hasGoogleTag={/^GTM-[A-Z0-9]+$/i.test(SITE.gtmId)} />
-        )}
+        {!hasGtm && SITE.gaMeasurementId && <GoogleAnalytics measurementId={SITE.gaMeasurementId} />}
         {SITE.adsenseClient && <AdSenseScript client={SITE.adsenseClient} />}
       </body>
     </html>

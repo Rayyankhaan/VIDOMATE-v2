@@ -37,7 +37,7 @@ npm run typecheck
 ## Optional Environment Variables (`.env.example`)
 
 - `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_DMCA_EMAIL`, `NEXT_PUBLIC_SOCIAL_SAME_AS` — public support/DMCA email addresses shown on `/contact`, `/about`, and `/privacy`, plus comma-separated social profile URLs for `Organization.sameAs` schema.
-- `NEXT_PUBLIC_GA_MEASUREMENT_ID`, `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, `NEXT_PUBLIC_BING_SITE_VERIFICATION` — consent-aware GA4 analytics (`paste`, `analyze_success`, `analyze_error`, `download_click`) and webmaster verification meta tags.
+- `NEXT_PUBLIC_GTM_ID`, `NEXT_PUBLIC_GA_MEASUREMENT_ID`, `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, `NEXT_PUBLIC_BING_SITE_VERIFICATION` — Google Tag Manager container (`GTM-NV9XD8WH`), GA4 measurement ID (`G-2ZW2FT5QNS`), and webmaster verification meta tags.
 - `NEXT_PUBLIC_ADS_ENABLED`, `NEXT_PUBLIC_AD_NETWORK`, `ADS_TXT_LINE` (plus provider keys) — fixed-size banner-only ad slots (`below-tool`, `in-content`) and `/ads.txt` entry. Ad slots stay hidden when unconfigured.
 - `YOUTUBE_API_KEY`, `YOUTUBE_COOKIES`, `COBALT_API_URL`, `COBALT_API_KEY` — optional YouTube metadata/stream configuration.
 - `META_OEMBED_ACCESS_TOKEN` — optional Meta oEmbed fallback for Instagram & Facebook.

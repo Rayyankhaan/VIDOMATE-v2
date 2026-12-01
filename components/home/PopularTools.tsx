@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import Link from "next/link";
 import { useState } from "react";
 import { PlatformIcon } from "@/components/ui/PlatformIcon";
+import { trackEvent } from "@/lib/analytics/events";
 import { TOOLS, toolPath } from "@/lib/content/tools";
 import type { PlatformId } from "@/types/platform";
 
@@ -68,7 +69,12 @@ export function PopularTools({
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setFilter(tab.key)}
+                onClick={() => {
+                  setFilter(tab.key);
+                  if (tab.key !== "popular" && tab.key !== "more") {
+                    trackEvent("platform_selected", { platform: tab.key });
+                  }
+                }}
                 className={`relative whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   active ? "text-fg" : "text-muted hover:text-fg"
                 }`}

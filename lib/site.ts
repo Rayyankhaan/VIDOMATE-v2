@@ -72,8 +72,8 @@ export const SITE = {
   monetagZoneTop: (process.env.NEXT_PUBLIC_MONETAG_ZONE_TOP || "").trim(),
   monetagZoneMid: (process.env.NEXT_PUBLIC_MONETAG_ZONE_MID || "").trim(),
   monetagZoneBottom: (process.env.NEXT_PUBLIC_MONETAG_ZONE_BOTTOM || "").trim(),
-  gtmId: (process.env.NEXT_PUBLIC_GTM_ID || "GTM-K8985D5M").trim(),
-  gaMeasurementId: (process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "").trim(),
+  gtmId: (process.env.NEXT_PUBLIC_GTM_ID || "GTM-NV9XD8WH").trim(),
+  gaMeasurementId: (process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-2ZW2FT5QNS").trim(),
   googleVerification: (process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || "").trim(),
   bingVerification: (process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION || "").trim(),
 } as const;

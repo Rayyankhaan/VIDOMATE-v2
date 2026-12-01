@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { TrackedLink } from "@/components/analytics/TrackedLink";
 import { PlatformIcon } from "@/components/ui/PlatformIcon";
 import { PLATFORM_LIST } from "@/lib/platforms/catalog";
 import type { PlatformId } from "@/types/platform";
@@ -21,9 +21,11 @@ export function PlatformSelector({
       {PLATFORM_LIST.map((p) => {
         const isActive = active === p.id;
         return (
-          <Link
+          <TrackedLink
             key={p.id}
             href={`${localePrefix}/${p.id}`}
+            eventName="platform_selected"
+            eventProps={{ platform: p.id }}
             aria-current={isActive ? "page" : undefined}
             className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-medium transition sm:text-sm ${
               isActive
@@ -33,7 +35,7 @@ export function PlatformSelector({
           >
             <PlatformIcon id={p.id} size={20} />
             <span>{platformNames?.[p.id] ?? p.name}</span>
-          </Link>
+          </TrackedLink>
         );
       })}
     </nav>

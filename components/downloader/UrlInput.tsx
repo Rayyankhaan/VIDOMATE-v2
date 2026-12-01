@@ -111,14 +111,14 @@ export function UrlInput({
 
     const parsed = parseUserUrl(rawUrl);
     if (!parsed.ok) {
-      trackEvent("analyze_error", { reason: "invalid_url" });
+      trackEvent("analyze_error", { error_type: "invalid_url", download_status: "failed" });
       setState({ phase: "error", title: "Check your link", message: parsed.reason });
       inputRef.current?.focus();
       return;
     }
     const platform = detectPlatform(parsed.url);
     if (!platform) {
-      trackEvent("analyze_error", { reason: "unsupported_platform" });
+      trackEvent("analyze_error", { error_type: "unsupported_platform", download_status: "failed" });
       setState({ phase: "error", title: "Unsupported platform", message: `This link isn't from a supported platform. Supported: ${SUPPORTED_NAMES}.` });
       inputRef.current?.focus();
       return;
@@ -128,7 +128,7 @@ export function UrlInput({
     const controller = new AbortController();
     abortRef.current = controller;
     setState({ phase: "loading", platform });
-    trackEvent("url_submit", { platform });
+    trackEvent("search", { search_term: platform, platform });
 
     try {
       const res = await fetch("/api/analyze", {
@@ -144,13 +144,15 @@ export function UrlInput({
         trackEvent("analyze_success", {
           platform,
           downloadSupport: data.downloadSupport,
+          download_status: "available",
           formatCount: data.media?.formats?.length ?? 0,
         });
       } else {
         trackEvent("analyze_error", {
           platform,
-          reason: data.status,
+          error_type: data.status,
           downloadSupport: data.downloadSupport,
+          download_status: "failed",
         });
       }
 
@@ -166,7 +168,7 @@ export function UrlInput({
       }
     } catch (err) {
       if (controller.signal.aborted) return;
-      trackEvent("analyze_error", { platform, reason: "network_error" });
+      trackEvent("analyze_error", { platform, error_type: "network_error", download_status: "failed" });
       setState({
         phase: "error",
         title: "Network problem",

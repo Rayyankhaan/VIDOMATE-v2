@@ -2,6 +2,7 @@ import { ExternalLink, Info, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { AdSlot } from "@/components/ads/AdSlot";
 import { PlatformViewTracker } from "@/components/analytics/PlatformViewTracker";
+import { TrackedOutboundLink } from "@/components/analytics/TrackedLink";
 import { FAQ } from "@/components/home/FAQ";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -217,15 +218,16 @@ export function ToolLayout(p: Props) {
                 <div className="min-w-0 space-y-2 text-sm leading-relaxed text-muted">
                   <p className="text-fg/90">{permissionsNote}</p>
                   <p>{meta.officialOptionsNote}</p>
-                  <a
+                  <TrackedOutboundLink
                     href={meta.officialHelpUrl}
+                    platform={p.platform}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 font-medium text-accent underline-offset-4 hover:underline"
                   >
                     <span>{meta.officialDocsLabel}</span>
                     <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
+                  </TrackedOutboundLink>
                 </div>
               </div>
             </div>

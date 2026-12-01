@@ -62,24 +62,44 @@ type EventValue = string | number | boolean | null | undefined;
 
 export type VidoMateEventName =
   | "platform_page_view"
+  | "platform_selected"
+  | "search"
   | "paste"
   | "url_submit"
   | "analyze_success"
   | "analyze_error"
-  | "download_click"
-  | "download_complete"
+  | "video_download_attempt"
+  | "video_download_success"
+  | "file_download"
+  | "download_error"
+  | "outbound_click"
   | "ad_impression";
 
+const SENSITIVE_KEY_RE = /(url|href|token|password|passwd|secret|email|cookie|query)/i;
+
+export function safeHost(rawUrl: string): string {
+  try {
+    return new URL(rawUrl).hostname;
+  } catch {
+    return "";
+  }
+}
+
 /**
- * Privacy-safe client event tracker for GA4 and Vercel Analytics.
- * Sends only coarse platform/status/format properties, never submitted URLs or PII.
+ * Privacy-safe client event tracker for GA4 (via GTM dataLayer/gtag) and Vercel Analytics.
+ * Sends only coarse platform/status/format properties, never submitted URLs, tokens, or PII.
  */
 export function trackEvent(name: VidoMateEventName, props: Record<string, EventValue> = {}) {
   const clean: Record<string, string | number | boolean> = {};
   for (const [k, v] of Object.entries(props)) {
+    if (SENSITIVE_KEY_RE.test(k)) continue;
     if (typeof v === "string" || typeof v === "number" || typeof v === "boolean") {
       clean[k] = v;
     }
+  }
+
+  if (typeof window !== "undefined" && typeof clean.page_path !== "string") {
+    clean.page_path = window.location.pathname;
   }
 
   const consent = readConsent();
@@ -93,7 +113,7 @@ export function trackEvent(name: VidoMateEventName, props: Record<string, EventV
 
   if (typeof window !== "undefined") {
     const w = window as Window & { gtag?: (...args: unknown[]) => void };
-    if (typeof w.gtag === "function" && consent?.analytics) {
+    if (typeof w.gtag === "function") {
       w.gtag("event", name, clean);
     }
   }
