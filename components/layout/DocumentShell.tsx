@@ -22,9 +22,19 @@ export function DocumentShell({
   const localePrefix = dict ? `/${dict.meta.code}` : "";
   const platformNames = dict ? getPlatformNamesMap(dict) : undefined;
 
+  const gtmSnippet = SITE.gtmId
+    ? `window.dataLayer = window.dataLayer || [];\nfunction gtag(){dataLayer.push(arguments);}\nwindow.gtag = gtag;\ngtag('js', new Date());`
+    : "";
+
   return (
     <html lang={lang} dir={dir} data-theme="dark" suppressHydrationWarning>
       <head>
+        {/^GTM-[A-Z0-9]+$/i.test(SITE.gtmId) && (
+          <>
+            <script async src={`https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(SITE.gtmId)}`} />
+            <script dangerouslySetInnerHTML={{ __html: gtmSnippet }} />
+          </>
+        )}
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
@@ -50,7 +60,9 @@ export function DocumentShell({
         />
         <ConsentBanner />
         <Analytics />
-        {SITE.gaMeasurementId && <GoogleAnalytics measurementId={SITE.gaMeasurementId} />}
+        {SITE.gaMeasurementId && (
+          <GoogleAnalytics measurementId={SITE.gaMeasurementId} hasGoogleTag={/^GTM-[A-Z0-9]+$/i.test(SITE.gtmId)} />
+        )}
         {SITE.adsenseClient && <AdSenseScript client={SITE.adsenseClient} />}
       </body>
     </html>

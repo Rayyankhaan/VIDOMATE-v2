@@ -4,7 +4,7 @@ import Script from "next/script";
 import { useEffect, useState } from "react";
 import { CONSENT_UPDATED_EVENT, readConsent, syncGoogleConsentMode } from "@/lib/analytics/events";
 
-export function GoogleAnalytics({ measurementId }: { measurementId: string }) {
+export function GoogleAnalytics({ measurementId, hasGoogleTag = false }: { measurementId: string; hasGoogleTag?: boolean }) {
   const validId = /^G-[A-Z0-9]{6,16}$/i.test(measurementId);
   const [enabled, setEnabled] = useState(false);
 
@@ -28,7 +28,9 @@ export function GoogleAnalytics({ measurementId }: { measurementId: string }) {
 
   return (
     <>
-      <Script src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`} strategy="afterInteractive" />
+      {!hasGoogleTag && (
+        <Script src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(measurementId)}`} strategy="afterInteractive" />
+      )}
       <Script id="vidomate-ga4" strategy="afterInteractive">
         {`
           window.dataLayer = window.dataLayer || [];
