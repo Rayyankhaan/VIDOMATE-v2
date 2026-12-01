@@ -91,14 +91,52 @@ export const instagramAdapter: PlatformAdapter = {
           });
         }
 
+        // Check multi-slide carousel metadata if exposed
+        const sidecarIdx = html.indexOf("edge_sidecar_to_children");
+        if (sidecarIdx !== -1 && formats.length === 0) {
+          const slice = html.slice(sidecarIdx, sidecarIdx + 35_000);
+          const nodeUrls = [...slice.matchAll(/"(video_url|display_url)"\s*:\s*"([^"]+)"/g)];
+          const seenUrls = new Set<string>();
+          let slideNum = 0;
+          for (const m of nodeUrls) {
+            const kindKey = m[1];
+            const cleanUrl = unescapeJsonUrl(m[2]);
+            if (!cleanUrl.startsWith("https://") || seenUrls.has(cleanUrl)) continue;
+            seenUrls.add(cleanUrl);
+            slideNum += 1;
+            const isVid = kindKey === "video_url";
+            formats.push({
+              id: `ig-slide-${slideNum}`,
+              label: `Slide ${slideNum} (${isVid ? "Video" : "Photo"})`,
+              container: isVid ? "mp4" : "jpg",
+              quality: isVid ? "HD" : "Original",
+              hasAudio: isVid ? true : undefined,
+              href: registerDownload({
+                kind: "proxy",
+                url: cleanUrl,
+                filename: sanitizeFilename(title || `instagram-${ref.id}`, `slide-${slideNum}`, isVid ? "mp4" : "jpg"),
+                contentType: isVid ? "video/mp4" : "image/jpeg",
+                headers: { Referer: "https://www.instagram.com/" },
+              }),
+            });
+            if (slideNum >= 10) break;
+          }
+        }
+
+        const isVideoPost = ref.kind === "reel" || ref.kind === "igtv" || Boolean(videoUrl || ogVideo);
         const displayJsonMatch = html.match(/"display_url"\s*:\s*"([^"]+)"/)?.[1];
         const embedImgMatch = html.match(/class="EmbeddedMediaImage"[^>]+src="([^"]+)"/)?.[1];
-        const imageUrl = [displayJsonMatch, embedImgMatch, thumb]
-          .filter((u): u is string => Boolean(u))
-          .map(unescapeJsonUrl)
-          .find((u) => u.startsWith("https://"));
+        const imageUrl = !isVideoPost
+          ? [displayJsonMatch, embedImgMatch]
+              .filter((u): u is string => Boolean(u))
+              .map(unescapeJsonUrl)
+              .find((u) => u.startsWith("https://"))
+          : undefined;
 
-        if (!thumb && imageUrl) thumb = imageUrl;
+        if (!thumb && displayJsonMatch) {
+          const fallbackThumb = unescapeJsonUrl(displayJsonMatch);
+          if (fallbackThumb.startsWith("https://")) thumb = fallbackThumb;
+        }
 
         if (imageUrl && formats.length === 0) {
           formats.push({

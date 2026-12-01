@@ -26,33 +26,53 @@ export async function fetchJson<T>(
     signal?: AbortSignal;
     timeoutMs?: number;
     redirect?: RequestRedirect;
+    retries?: number;
   } = {}
 ): Promise<JsonResponse<T>> {
-  const timeout = AbortSignal.timeout(opts.timeoutMs ?? 8000);
-  const signal = opts.signal ? AbortSignal.any([opts.signal, timeout]) : timeout;
+  const maxAttempts = 1 + Math.min(Math.max(opts.retries ?? (opts.method === "POST" ? 0 : 1), 0), 2);
+  let lastErr: unknown;
 
-  const res = await fetch(endpoint, {
-    method: opts.method ?? "GET",
-    headers: { "User-Agent": UA, Accept: "application/json", ...opts.headers },
-    body: opts.body,
-    redirect: opts.redirect ?? "error",
-    cache: "no-store",
-    signal,
-  });
+  for (let attempt = 0; attempt < maxAttempts; attempt++) {
+    const timeout = AbortSignal.timeout(opts.timeoutMs ?? 8000);
+    const signal = opts.signal ? AbortSignal.any([opts.signal, timeout]) : timeout;
 
-  const len = Number(res.headers.get("content-length") ?? 0);
-  if (len > MAX_BYTES) return { ok: false, status: res.status, data: null };
+    try {
+      const res = await fetch(endpoint, {
+        method: opts.method ?? "GET",
+        headers: { "User-Agent": UA, Accept: "application/json", ...opts.headers },
+        body: opts.body,
+        redirect: opts.redirect ?? "error",
+        cache: "no-store",
+        signal,
+      });
 
-  const text = await res.text();
-  if (text.length > MAX_BYTES) return { ok: false, status: res.status, data: null };
+      if (res.status >= 500 && attempt < maxAttempts - 1 && !opts.signal?.aborted) {
+        await res.body?.cancel().catch(() => undefined);
+        await new Promise((r) => setTimeout(r, 250 * (attempt + 1)));
+        continue;
+      }
 
-  let data: T | null = null;
-  try {
-    data = text ? (JSON.parse(text) as T) : null;
-  } catch {
-    data = null;
+      const len = Number(res.headers.get("content-length") ?? 0);
+      if (len > MAX_BYTES) return { ok: false, status: res.status, data: null };
+
+      const text = await res.text();
+      if (text.length > MAX_BYTES) return { ok: false, status: res.status, data: null };
+
+      let data: T | null = null;
+      try {
+        data = text ? (JSON.parse(text) as T) : null;
+      } catch {
+        data = null;
+      }
+      return { ok: res.ok, status: res.status, data };
+    } catch (err) {
+      lastErr = err;
+      if (opts.signal?.aborted || attempt >= maxAttempts - 1) throw err;
+      await new Promise((r) => setTimeout(r, 250 * (attempt + 1)));
+    }
   }
-  return { ok: res.ok, status: res.status, data };
+
+  throw lastErr instanceof Error ? lastErr : new Error("Request failed");
 }
 
 /**

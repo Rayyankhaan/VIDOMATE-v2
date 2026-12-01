@@ -1,7 +1,7 @@
 export const HOME_FAQS: { q: string; a: string }[] = [
   {
     q: "How do I save a YouTube video?",
-    a: "Paste the public YouTube video or Shorts URL into VidoMate and click Download video. VidoMate retrieves verified metadata (title, channel, thumbnail, and duration) and exposes direct MP4 or M4A downloads when server extraction credentials (YOUTUBE_COOKIES or COBALT_API_URL) are configured and permitted. When upstream bot checks block automated access, VidoMate links directly to YouTube Studio for your own uploads or YouTube's offline app.",
+    a: "Paste a YouTube link to view verified video details and direct links to download your own uploads in YouTube Studio (or save permitted offline videos in the YouTube app). YouTube Data API does not expose video download streams; to resize or convert authorized videos you already own, switch to the Upload Video tab.",
   },
   {
     q: "How do I save Instagram Reels?",

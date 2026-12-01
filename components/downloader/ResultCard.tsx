@@ -1,8 +1,8 @@
 "use client";
 
-import { AlertCircle, ArrowUpRight, CheckCircle2, Download, EyeOff, Loader2, Play } from "lucide-react";
+import { AlertCircle, ArrowUpRight, CheckCircle2, Clock, Download, EyeOff, FileVideo, Film, Loader2, Music, Play, RefreshCw } from "lucide-react";
 import { motion } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { PlatformIcon } from "@/components/ui/PlatformIcon";
 import { safeHost, trackEvent } from "@/lib/analytics/events";
 import { PLATFORMS } from "@/lib/platforms/catalog";
@@ -15,40 +15,98 @@ const BANNERS: Record<string, { title: string; tone: string }> = {
   unavailable: { title: "Media unavailable", tone: "border-amber-400/30 bg-amber-400/10" },
 };
 
+type FormatFilter = "all" | "video" | "audio" | "image";
+
 type JobState =
   | { phase: "idle" }
   | { phase: "working"; formatId: string; progress: number; stage: string }
   | { phase: "ready"; formatId: string; downloadUrl: string; filename: string; sizeBytes?: number }
-  | { phase: "error"; formatId: string; message: string };
+  | { phase: "error"; formatId: string; message: string; expired?: boolean };
 
-export function ResultCard({ result }: { result: AnalysisResult }) {
+function getFormatCategory(f: MediaFormat): Exclude<FormatFilter, "all"> {
+  const c = (f.container || "").toLowerCase();
+  if (c === "mp3" || c === "m4a" || c === "aac" || c === "wav") return "audio";
+  if (c === "jpg" || c === "jpeg" || c === "png" || c === "webp" || c === "gif") return "image";
+  return "video";
+}
+
+function isSafeThumbSrc(url?: string): url is string {
+  if (!url) return false;
+  return url.startsWith("/api/sources/") || isHttpsUrl(url);
+}
+
+export function ResultCard({ result, onRefresh }: { result: AnalysisResult; onRefresh?: () => void }) {
   const [thumbFailed, setThumbFailed] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [filter, setFilter] = useState<FormatFilter>("all");
   const formats = result.media?.formats ?? [];
   const [selectedId, setSelectedId] = useState<string>(formats[0]?.id ?? "");
   const [job, setJob] = useState<JobState>({ phase: "idle" });
+  const [isExpired, setIsExpired] = useState(false);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
     setSelectedId(result.media?.formats?.[0]?.id ?? "");
+    setFilter("all");
     setJob({ phase: "idle" });
     setThumbFailed(false);
     setPreviewOpen(false);
+
+    const expiryMs = result.expiresAt ? Date.parse(result.expiresAt) : NaN;
+    let expiryTimer: ReturnType<typeof setTimeout> | null = null;
+    if (Number.isFinite(expiryMs)) {
+      const remaining = expiryMs - Date.now();
+      if (remaining <= 0) {
+        setIsExpired(true);
+      } else {
+        setIsExpired(false);
+        expiryTimer = setTimeout(() => setIsExpired(true), remaining);
+      }
+    } else {
+      setIsExpired(false);
+    }
+
     return () => {
       if (pollRef.current) clearInterval(pollRef.current);
+      if (expiryTimer) clearTimeout(expiryTimer);
     };
   }, [result]);
 
-  if (!result.platform) return null;
+  const categoriesPresent = useMemo(() => {
+    const cats = new Set<Exclude<FormatFilter, "all">>();
+    for (const f of formats) cats.add(getFormatCategory(f));
+    return cats;
+  }, [formats]);
 
-  const platform = PLATFORMS[result.platform];
+  const visibleFormats = useMemo(() => {
+    if (filter === "all") return formats;
+    return formats.filter((f) => getFormatCategory(f) === filter);
+  }, [formats, filter]);
+
+  const expiryTimeLabel = useMemo(() => {
+    if (!result.expiresAt) return null;
+    const ts = Date.parse(result.expiresAt);
+    if (!Number.isFinite(ts)) return null;
+    return new Date(ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  }, [result.expiresAt]);
+
+  if (!result.platform && !result.sourceKind && !result.media) return null;
+
+  const platform = result.platform ? PLATFORMS[result.platform] : null;
+  const sourceLabel = result.platformName ?? platform?.name ?? (result.sourceKind === "upload" ? "Uploaded Video" : "Direct Video URL");
+  const analyticsPlatform = result.platform ?? result.sourceKind ?? "direct";
   const media = result.media;
   const banner = BANNERS[result.status];
   const duration = formatDuration(media?.durationSeconds);
-  const showThumb = isHttpsUrl(media?.thumbnailUrl) && !thumbFailed;
+  const resolutionLabel =
+    media?.width && media?.height ? `${media.width}×${media.height}` : media?.resolution;
+  const showThumb = isSafeThumbSrc(media?.thumbnailUrl) && !thumbFailed;
   const hasFormats = formats.length > 0;
-  const selectedFormat: MediaFormat | undefined = formats.find((f) => f.id === selectedId) ?? formats[0];
-  const canPreviewVideo = Boolean(selectedFormat && selectedFormat.container === "mp4");
+  const selectedFormat: MediaFormat | undefined =
+    visibleFormats.find((f) => f.id === selectedId) ?? visibleFormats[0] ?? formats[0];
+  const previewSrc = media?.previewUrl || (selectedFormat?.container === "mp4" ? selectedFormat.href : undefined);
+  const canPreviewVideo = Boolean(previewSrc) && !isExpired;
+  const hasMultipleCategories = categoriesPresent.size > 1;
 
   function stopPolling() {
     if (pollRef.current) {
@@ -70,9 +128,9 @@ export function ResultCard({ result }: { result: AnalysisResult }) {
     stopPolling();
     const downloadFormat = `${format.quality ?? "auto"}-${format.container ?? "mp4"}`;
     const fileExtension = format.container ?? "mp4";
-    setJob({ phase: "working", formatId: format.id, progress: 4, stage: "Starting download job…" });
+    setJob({ phase: "working", formatId: format.id, progress: 4, stage: "Starting media job…" });
     trackEvent("video_download_attempt", {
-      platform: platform.id,
+      platform: analyticsPlatform,
       download_format: downloadFormat,
       download_status: "started",
     });
@@ -83,15 +141,22 @@ export function ResultCard({ result }: { result: AnalysisResult }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ href: format.href, durationSeconds: media?.durationSeconds }),
       });
-      const init = (await res.json()) as { jobId?: string; error?: string; progress?: number; stage?: string };
+      const init = (await res.json()) as { jobId?: string; error?: string; expired?: boolean; progress?: number; stage?: string };
       if (!res.ok || !init.jobId) {
+        const linkExpired = res.status === 410 || Boolean(init.expired);
+        if (linkExpired) setIsExpired(true);
         trackEvent("download_error", {
-          platform: platform.id,
+          platform: analyticsPlatform,
           download_format: downloadFormat,
           download_status: "failed",
-          error_type: "init_failed",
+          error_type: linkExpired ? "link_expired" : "init_failed",
         });
-        setJob({ phase: "error", formatId: format.id, message: init.error || "Could not start download job." });
+        setJob({
+          phase: "error",
+          formatId: format.id,
+          message: init.error || "Could not start download job.",
+          expired: linkExpired,
+        });
         return;
       }
 
@@ -109,17 +174,25 @@ export function ResultCard({ result }: { result: AnalysisResult }) {
             filename?: string;
             sizeBytes?: number;
             error?: string;
+            expired?: boolean;
           };
 
           if (!poll.ok) {
             stopPolling();
+            const linkExpired = poll.status === 410 || Boolean(data.expired);
+            if (linkExpired) setIsExpired(true);
             trackEvent("download_error", {
-              platform: platform.id,
+              platform: analyticsPlatform,
               download_format: downloadFormat,
               download_status: "failed",
-              error_type: "poll_failed",
+              error_type: linkExpired ? "link_expired" : "poll_failed",
             });
-            setJob({ phase: "error", formatId: format.id, message: data.error || "Job status check failed." });
+            setJob({
+              phase: "error",
+              formatId: format.id,
+              message: data.error || "Job status check failed.",
+              expired: linkExpired,
+            });
             return;
           }
 
@@ -127,12 +200,12 @@ export function ResultCard({ result }: { result: AnalysisResult }) {
             stopPolling();
             const filename = data.filename || "vidomate-download.mp4";
             trackEvent("video_download_success", {
-              platform: platform.id,
+              platform: analyticsPlatform,
               download_format: downloadFormat,
               download_status: "completed",
             });
             trackEvent("file_download", {
-              platform: platform.id,
+              platform: analyticsPlatform,
               download_format: downloadFormat,
               file_extension: fileExtension,
               download_status: "completed",
@@ -151,7 +224,7 @@ export function ResultCard({ result }: { result: AnalysisResult }) {
           if (data.status === "failed") {
             stopPolling();
             trackEvent("download_error", {
-              platform: platform.id,
+              platform: analyticsPlatform,
               download_format: downloadFormat,
               download_status: "failed",
               error_type: "processing_failed",
@@ -169,7 +242,7 @@ export function ResultCard({ result }: { result: AnalysisResult }) {
         } catch {
           stopPolling();
           trackEvent("download_error", {
-            platform: platform.id,
+            platform: analyticsPlatform,
             download_format: downloadFormat,
             download_status: "failed",
             error_type: "poll_network",
@@ -179,7 +252,7 @@ export function ResultCard({ result }: { result: AnalysisResult }) {
       }, 450);
     } catch {
       trackEvent("download_error", {
-        platform: platform.id,
+        platform: analyticsPlatform,
         download_format: downloadFormat,
         download_status: "failed",
         error_type: "start_network",
@@ -226,18 +299,28 @@ export function ResultCard({ result }: { result: AnalysisResult }) {
               </div>
             ) : (
               <div className="flex aspect-video w-full shrink-0 items-center justify-center rounded-xl border border-fg/10 bg-bg sm:w-60">
-                <PlatformIcon id={platform.id} size={48} />
+                {platform ? <PlatformIcon id={platform.id} size={48} /> : <FileVideo className="h-10 w-10 text-accent" aria-hidden="true" />}
               </div>
             )}
 
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-                <PlatformIcon id={platform.id} size={20} />
-                <span className="font-medium text-fg/90">{platform.name}</span>
-                {media.mediaType && media.mediaType !== "unknown" && (
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+                {platform ? (
+                  <PlatformIcon id={platform.id} size={20} />
+                ) : (
+                  <Film className="h-4 w-4 text-accent" aria-hidden="true" />
+                )}
+                <span className="font-medium text-fg/90">{sourceLabel}</span>
+                {resolutionLabel && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <span className="capitalize">{media.mediaType}</span>
+                    <span className="font-mono tabular-nums">{resolutionLabel}</span>
+                  </>
+                )}
+                {media.videoCodec && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono uppercase">{media.videoCodec}</span>
                   </>
                 )}
                 {duration && (
@@ -246,35 +329,84 @@ export function ResultCard({ result }: { result: AnalysisResult }) {
                     <span className="font-mono tabular-nums">{duration}</span>
                   </>
                 )}
+                {media.fileSizeBytes && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="font-mono tabular-nums">{formatBytes(media.fileSizeBytes)}</span>
+                  </>
+                )}
               </div>
               <h3 className="mt-2 line-clamp-2 text-lg font-semibold leading-snug">{media.title || "Untitled media"}</h3>
               {media.creator && (
                 <p className="mt-2 truncate text-sm text-muted">
-                  By <span className="text-fg/90">{media.creator}</span>
+                  Source: <span className="text-fg/90">{media.creator}</span>
                 </p>
               )}
             </div>
           </div>
         )}
 
-        {previewOpen && selectedFormat && canPreviewVideo && (
+        {previewOpen && previewSrc && (
           <div className="mt-5 overflow-hidden rounded-xl border border-fg/10 bg-black">
-            <video key={selectedFormat.href} src={selectedFormat.href} controls playsInline className="max-h-80 w-full" />
+            <video key={previewSrc} src={previewSrc} controls playsInline className="max-h-80 w-full" />
           </div>
         )}
 
         {result.status === "ok" && (
           <div className="mt-6 border-t border-fg/10 pt-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h4 className="text-sm font-semibold">Select quality &amp; format</h4>
-              {hasFormats && <span className="font-mono text-xs text-muted tabular-nums">{formats.length} available</span>}
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h4 className="text-sm font-semibold">Select format &amp; quality</h4>
+
+              {hasFormats && (
+                <div className="flex flex-wrap items-center gap-3">
+                  {hasMultipleCategories && (
+                    <div className="flex flex-wrap items-center gap-1 rounded-lg border border-fg/10 bg-bg/60 p-1 text-xs">
+                      {(
+                        [
+                          { id: "all", label: "All" },
+                          ...(categoriesPresent.has("video") ? [{ id: "video", label: "MP4 Video" }] : []),
+                          ...(categoriesPresent.has("audio") ? [{ id: "audio", label: "Audio" }] : []),
+                          ...(categoriesPresent.has("image") ? [{ id: "image", label: "Image" }] : []),
+                        ] as { id: FormatFilter; label: string }[]
+                      ).map((tab) => (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => {
+                            setFilter(tab.id);
+                            const firstMatch = tab.id === "all" ? formats[0] : formats.find((f) => getFormatCategory(f) === tab.id);
+                            if (firstMatch) setSelectedId(firstMatch.id);
+                          }}
+                          className={`rounded-md px-2.5 py-1 font-medium transition ${
+                            filter === tab.id ? "bg-primary/25 text-fg" : "text-muted hover:text-fg"
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-3 font-mono text-xs text-muted tabular-nums">
+                    {!hasMultipleCategories && <span>{formats.length} available</span>}
+                    {expiryTimeLabel && !isExpired && (
+                      <span className="inline-flex items-center gap-1">
+                        <Clock className="h-3 w-3" aria-hidden="true" />
+                        <span>Expires {expiryTimeLabel}</span>
+                      </span>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
             {hasFormats ? (
               <>
                 <fieldset className="mt-3 grid gap-2 sm:grid-cols-2" aria-label="Available download qualities">
-                  {formats.map((f) => {
+                  {visibleFormats.map((f) => {
                     const sizeLabel = formatBytes(f.sizeBytes);
+                    const dims = f.width && f.height ? `${f.width}×${f.height}` : null;
+                    const isAudio = getFormatCategory(f) === "audio";
                     const isSelected = selectedFormat?.id === f.id;
                     return (
                       <label
@@ -296,13 +428,20 @@ export function ResultCard({ result }: { result: AnalysisResult }) {
                             className="h-4 w-4 shrink-0 accent-primary"
                           />
                           <div className="min-w-0">
-                            <span className="block truncate font-medium text-fg">{f.label}</span>
-                            <span className="block font-mono text-xs text-muted">
-                              {[f.quality, f.container?.toUpperCase(), f.hasAudio === false ? "Video only" : null].filter(Boolean).join(" · ")}
+                            <span className="flex items-center gap-1.5 truncate font-medium text-fg">
+                              {isAudio && <Music className="h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />}
+                              <span className="truncate">{f.label}</span>
+                            </span>
+                            <span className="block font-mono text-xs text-muted tabular-nums">
+                              {[f.quality, f.container?.toUpperCase(), dims, f.hasAudio === false ? "Video only" : null]
+                                .filter(Boolean)
+                                .join(" · ")}
                             </span>
                           </div>
                         </div>
-                        <span className="shrink-0 font-mono text-xs text-muted tabular-nums">{sizeLabel ?? "Stream"}</span>
+                        <span className="shrink-0 font-mono text-xs text-muted tabular-nums">
+                          {sizeLabel ?? (f.width ? "FFmpeg" : "Stream")}
+                        </span>
                       </label>
                     );
                   })}
@@ -313,9 +452,9 @@ export function ResultCard({ result }: { result: AnalysisResult }) {
                     <div className="flex flex-wrap items-center gap-3">
                       <button
                         type="button"
-                        disabled={job.phase === "working"}
+                        disabled={job.phase === "working" || isExpired}
                         onClick={() => void startDownload(selectedFormat)}
-                        className="btn-primary"
+                        className="btn-primary w-full sm:w-auto"
                       >
                         {job.phase === "working" ? (
                           <>
@@ -334,19 +473,39 @@ export function ResultCard({ result }: { result: AnalysisResult }) {
                       </button>
 
                       {canPreviewVideo && (
-                        <button type="button" onClick={() => setPreviewOpen((p) => !p)} className="btn-ghost">
+                        <button type="button" onClick={() => setPreviewOpen((p) => !p)} className="btn-ghost w-full sm:w-auto">
                           {previewOpen ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
                           <span>{previewOpen ? "Hide preview" : "Preview video"}</span>
                         </button>
                       )}
 
-                      {job.phase === "ready" && (
-                        <a href={job.downloadUrl} download={job.filename} className="btn-ghost">
+                      {job.phase === "ready" && !isExpired && (
+                        <a href={job.downloadUrl} download={job.filename} className="btn-ghost w-full sm:w-auto">
                           <Download className="h-4 w-4" aria-hidden="true" />
                           <span>Save file{job.sizeBytes ? ` (${formatBytes(job.sizeBytes)})` : ""}</span>
                         </a>
                       )}
+
+                      {(isExpired || (job.phase === "error" && job.expired)) && onRefresh && (
+                        <button type="button" onClick={onRefresh} className="btn-primary w-full sm:w-auto">
+                          <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                          <span>Refresh Download Links</span>
+                        </button>
+                      )}
                     </div>
+
+                    {isExpired && job.phase !== "error" && (
+                      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-xs text-amber-100" role="status">
+                        <span className="inline-flex items-center gap-2">
+                          <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
+                          <span>
+                            {onRefresh
+                              ? "This temporary download link expired after 15 minutes. Refresh to generate a new link."
+                              : "This temporary upload session expired after 15 minutes. Upload the file again to convert or download."}
+                          </span>
+                        </span>
+                      </div>
+                    )}
 
                     {job.phase === "working" && (
                       <div className="rounded-xl border border-fg/10 bg-bg/70 p-3.5" role="status" aria-live="polite">
@@ -401,7 +560,7 @@ export function ResultCard({ result }: { result: AnalysisResult }) {
                 title={a.description}
                 onClick={() =>
                   trackEvent("outbound_click", {
-                    platform: platform.id,
+                    platform: analyticsPlatform,
                     link_domain: safeHost(a.href),
                   })
                 }

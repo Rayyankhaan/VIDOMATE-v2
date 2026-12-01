@@ -8,6 +8,16 @@ import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import { BROWSER_UA, fetchPublicWithRedirects } from "@/lib/utils/http";
 import { assertPublicUrl } from "@/lib/validation/ssrf";
+import {
+  ensureProcessingDirs,
+  isValidUuid,
+  MAX_OUTPUT_BYTES,
+  OUTPUT_DIR,
+  pruneOrphanTempFiles,
+  safePathInside,
+  TEMP_TTL_MS,
+} from "@/lib/video/processor";
+import { getVideoSource } from "@/lib/video/sources";
 import { getDownloadEntry, type DownloadEntry } from "./tokens";
 
 export type JobStatus = "queued" | "processing" | "completed" | "failed";
@@ -26,9 +36,6 @@ export interface DownloadJob {
   expiresAt: number;
 }
 
-const JOB_DIR = "/tmp/vidomate-jobs";
-const JOB_TTL_MS = 15 * 60 * 1000;
-const MAX_FILE_BYTES = 250 * 1024 * 1024; // 250 MB safety cap
 const MAX_JOBS = 300;
 
 declare global {
@@ -53,6 +60,7 @@ async function cleanupExpiredJobs() {
       if (store.size <= Math.floor(MAX_JOBS * 0.8) && job.expiresAt > now) break;
     }
   }
+  await pruneOrphanTempFiles();
 }
 
 function buildHeaderString(headers?: Record<string, string>): string | undefined {
@@ -79,7 +87,7 @@ async function runProxyJob(job: DownloadJob, entry: DownloadEntry): Promise<void
   }
 
   const declaredLength = Number(res.headers.get("content-length") ?? 0);
-  if (declaredLength > MAX_FILE_BYTES) {
+  if (declaredLength > MAX_OUTPUT_BYTES) {
     await res.body.cancel().catch(() => undefined);
     throw new Error("Media file exceeds the 250 MB maximum size limit.");
   }
@@ -102,7 +110,7 @@ async function runProxyJob(job: DownloadJob, entry: DownloadEntry): Promise<void
           return;
         }
         received += value.byteLength;
-        if (received > MAX_FILE_BYTES) {
+        if (received > MAX_OUTPUT_BYTES) {
           await reader.cancel().catch(() => undefined);
           this.destroy(new Error("Media file exceeds the 250 MB maximum size limit."));
           return;
@@ -129,79 +137,23 @@ async function runProxyJob(job: DownloadJob, entry: DownloadEntry): Promise<void
   job.status = "completed";
 }
 
-function runFfmpegJob(job: DownloadJob, entry: DownloadEntry, durationSeconds?: number): Promise<void> {
+function spawnFfmpegWithProgress(
+  job: DownloadJob,
+  args: string[],
+  durationSeconds?: number,
+  timeoutMs = 180_000,
+  initialStage = "Processing MP4 with FFmpeg…"
+): Promise<void> {
   return new Promise((resolve, reject) => {
     job.status = "processing";
-    job.stage = "Processing MP4 with FFmpeg…";
+    job.stage = initialStage;
     job.progress = 8;
 
-    const ua = entry.headers?.["User-Agent"] || BROWSER_UA;
-    const extra = buildHeaderString(entry.headers);
-
-    const args =
-      entry.kind === "mux" && entry.audioUrl
-        ? [
-            "-y",
-            "-loglevel",
-            "error",
-            "-progress",
-            "pipe:2",
-            "-user_agent",
-            ua,
-            ...(extra ? ["-headers", extra] : []),
-            "-i",
-            entry.url,
-            "-user_agent",
-            ua,
-            ...(extra ? ["-headers", extra] : []),
-            "-i",
-            entry.audioUrl,
-            "-map",
-            "0:v:0",
-            "-map",
-            "1:a:0",
-            "-c:v",
-            "copy",
-            "-c:a",
-            "aac",
-            "-shortest",
-            "-movflags",
-            "+faststart",
-            "-fs",
-            String(MAX_FILE_BYTES),
-            "-f",
-            "mp4",
-            job.filePath,
-          ]
-        : [
-            "-y",
-            "-loglevel",
-            "error",
-            "-progress",
-            "pipe:2",
-            "-user_agent",
-            ua,
-            ...(extra ? ["-headers", extra] : []),
-            "-i",
-            entry.url,
-            "-c",
-            "copy",
-            "-bsf:a",
-            "aac_adtstoasc",
-            "-movflags",
-            "+faststart",
-            "-fs",
-            String(MAX_FILE_BYTES),
-            "-f",
-            "mp4",
-            job.filePath,
-          ];
-
-    const proc = spawn("ffmpeg", args, { stdio: ["ignore", "ignore", "pipe"] });
+    const proc = spawn("ffmpeg", args, { shell: false, stdio: ["ignore", "ignore", "pipe"] });
     const timeout = setTimeout(() => {
       proc.kill("SIGKILL");
       reject(new Error("FFmpeg processing timed out."));
-    }, 120_000);
+    }, timeoutMs);
 
     let errTail = "";
     proc.stderr.on("data", (chunk: Buffer) => {
@@ -223,14 +175,14 @@ function runFfmpegJob(job: DownloadJob, entry: DownloadEntry, durationSeconds?: 
     });
 
     proc.on("error", (err) => {
-      clearTimeout(timeout);
+      clearTimeout(timerFallback(timeout));
       reject(err);
     });
 
     proc.on("close", async (code) => {
       clearTimeout(timeout);
       if (code !== 0) {
-        reject(new Error("FFmpeg failed to process the media stream."));
+        reject(new Error(`FFmpeg failed to process the video${errTail ? `: ${errTail.split("\n").slice(-2).join(" ").trim()}` : "."}`));
         return;
       }
       try {
@@ -251,19 +203,215 @@ function runFfmpegJob(job: DownloadJob, entry: DownloadEntry, durationSeconds?: 
   });
 }
 
+function timerFallback(t: ReturnType<typeof setTimeout>) {
+  return t;
+}
+
+function runRemoteFfmpegJob(job: DownloadJob, entry: DownloadEntry, durationSeconds?: number): Promise<void> {
+  const ua = entry.headers?.["User-Agent"] || BROWSER_UA;
+  const extra = buildHeaderString(entry.headers);
+
+  const args =
+    entry.kind === "mux" && entry.audioUrl
+      ? [
+          "-y",
+          "-loglevel",
+          "error",
+          "-progress",
+          "pipe:2",
+          "-user_agent",
+          ua,
+          ...(extra ? ["-headers", extra] : []),
+          "-i",
+          entry.url,
+          "-user_agent",
+          ua,
+          ...(extra ? ["-headers", extra] : []),
+          "-i",
+          entry.audioUrl,
+          "-map",
+          "0:v:0",
+          "-map",
+          "1:a:0",
+          "-c:v",
+          "copy",
+          "-c:a",
+          "aac",
+          "-shortest",
+          "-movflags",
+          "+faststart",
+          "-fs",
+          String(MAX_OUTPUT_BYTES),
+          "-f",
+          "mp4",
+          job.filePath,
+        ]
+      : [
+          "-y",
+          "-loglevel",
+          "error",
+          "-progress",
+          "pipe:2",
+          "-user_agent",
+          ua,
+          ...(extra ? ["-headers", extra] : []),
+          "-i",
+          entry.url,
+          "-c",
+          "copy",
+          "-bsf:a",
+          "aac_adtstoasc",
+          "-movflags",
+          "+faststart",
+          "-fs",
+          String(MAX_OUTPUT_BYTES),
+          "-f",
+          "mp4",
+          job.filePath,
+        ];
+
+  return spawnFfmpegWithProgress(job, args, durationSeconds, 120_000, "Packaging MP4 with FFmpeg…");
+}
+
+function runSourceTranscodeJob(job: DownloadJob, entry: DownloadEntry): Promise<void> {
+  if (!entry.sourceId) {
+    return Promise.reject(new Error("Missing source video reference."));
+  }
+  const source = getVideoSource(entry.sourceId);
+  if (!source) {
+    return Promise.reject(new Error("Source video expired. Please upload or analyze the video again."));
+  }
+
+  if (entry.kind === "audio") {
+    if (!source.probe.hasAudio) {
+      return Promise.reject(new Error("This video does not contain an audio track."));
+    }
+    const args = [
+      "-y",
+      "-loglevel",
+      "error",
+      "-progress",
+      "pipe:2",
+      "-i",
+      source.filePath,
+      "-vn",
+      "-map",
+      "0:a:0",
+      "-c:a",
+      "aac",
+      "-b:a",
+      "192k",
+      "-movflags",
+      "+faststart",
+      "-fs",
+      String(MAX_OUTPUT_BYTES),
+      "-f",
+      "mp4",
+      job.filePath,
+    ];
+    return spawnFfmpegWithProgress(job, args, source.probe.durationSeconds, 180_000, "Extracting AAC audio…");
+  }
+
+  const targetHeight = entry.targetHeight ?? 0;
+  const ext = path.extname(source.originalFilename).toLowerCase();
+  const canStreamCopyNative =
+    targetHeight === 0 &&
+    (ext === ".mp4" || ext === ".m4v") &&
+    source.probe.videoCodec === "h264" &&
+    (!source.probe.hasAudio || source.probe.audioCodec === "aac");
+
+  if (canStreamCopyNative) {
+    const args = [
+      "-y",
+      "-loglevel",
+      "error",
+      "-progress",
+      "pipe:2",
+      "-i",
+      source.filePath,
+      "-map",
+      "0:v:0",
+      "-map",
+      "0:a?",
+      "-c",
+      "copy",
+      "-movflags",
+      "+faststart",
+      "-fs",
+      String(MAX_OUTPUT_BYTES),
+      "-f",
+      "mp4",
+      job.filePath,
+    ];
+    return spawnFfmpegWithProgress(job, args, source.probe.durationSeconds, 120_000, "Optimizing MP4 container…");
+  }
+
+  const isPortrait = source.probe.height > source.probe.width;
+  const scaleFilter =
+    targetHeight > 0
+      ? isPortrait
+        ? `scale='min(${targetHeight},iw)':-2`
+        : `scale=-2:'min(${targetHeight},ih)'`
+      : "scale=trunc(iw/2)*2:trunc(ih/2)*2";
+
+  const args = [
+    "-y",
+    "-loglevel",
+    "error",
+    "-progress",
+    "pipe:2",
+    "-i",
+    source.filePath,
+    "-vf",
+    scaleFilter,
+    "-c:v",
+    "libx264",
+    "-preset",
+    "veryfast",
+    "-crf",
+    "23",
+    "-pix_fmt",
+    "yuv420p",
+    "-map",
+    "0:v:0",
+    "-map",
+    "0:a?",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "128k",
+    "-movflags",
+    "+faststart",
+    "-fs",
+    String(MAX_OUTPUT_BYTES),
+    "-f",
+    "mp4",
+    job.filePath,
+  ];
+
+  const label = targetHeight > 0 ? `Encoding ${targetHeight}p MP4…` : "Encoding MP4 with FFmpeg…";
+  return spawnFfmpegWithProgress(job, args, source.probe.durationSeconds, 180_000, label);
+}
+
 export async function createDownloadJob(token: string, durationSeconds?: number): Promise<DownloadJob | null> {
   const entry = getDownloadEntry(token);
   if (!entry) return null;
 
-  await assertPublicUrl(new URL(entry.url));
-  if (entry.audioUrl) await assertPublicUrl(new URL(entry.audioUrl));
+  if (entry.kind === "proxy" || entry.kind === "hls" || entry.kind === "mux") {
+    await assertPublicUrl(new URL(entry.url));
+    if (entry.audioUrl) await assertPublicUrl(new URL(entry.audioUrl));
+  } else {
+    if (!entry.sourceId || !getVideoSource(entry.sourceId)) {
+      return null;
+    }
+  }
 
-  await fs.mkdir(JOB_DIR, { recursive: true });
+  await ensureProcessingDirs();
   void cleanupExpiredJobs();
 
   const id = randomUUID();
   const ext = path.extname(entry.filename) || ".mp4";
-  const filePath = path.join(JOB_DIR, `${id}${ext}`);
+  const filePath = safePathInside(OUTPUT_DIR, `${id}${ext}`);
   const now = Date.now();
 
   const job: DownloadJob = {
@@ -275,7 +423,7 @@ export async function createDownloadJob(token: string, durationSeconds?: number)
     contentType: entry.contentType || "video/mp4",
     filePath,
     createdAt: now,
-    expiresAt: now + JOB_TTL_MS,
+    expiresAt: now + TEMP_TTL_MS,
   };
 
   getJobStore().set(id, job);
@@ -284,8 +432,10 @@ export async function createDownloadJob(token: string, durationSeconds?: number)
     try {
       if (entry.kind === "proxy") {
         await runProxyJob(job, entry);
+      } else if (entry.kind === "transcode" || entry.kind === "audio") {
+        await runSourceTranscodeJob(job, entry);
       } else {
-        await runFfmpegJob(job, entry, durationSeconds);
+        await runRemoteFfmpegJob(job, entry, durationSeconds);
       }
     } catch (err) {
       job.status = "failed";
@@ -299,7 +449,7 @@ export async function createDownloadJob(token: string, durationSeconds?: number)
 }
 
 export function getDownloadJob(id: string): DownloadJob | null {
-  if (!id || !/^[a-f0-9-]{36}$/i.test(id)) return null;
+  if (!id || !isValidUuid(id)) return null;
   const job = getJobStore().get(id);
   if (!job) return null;
   if (job.expiresAt <= Date.now()) {

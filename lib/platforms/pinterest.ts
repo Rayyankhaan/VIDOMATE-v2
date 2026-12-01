@@ -47,17 +47,32 @@ export const pinterestAdapter: PlatformAdapter = {
       let thumb: string | undefined;
       let mediaType: "video" | "image" | "post" = "image";
 
+      let width: number | undefined;
+      let height: number | undefined;
+
       // 1. Fetch public Pinterest pin page for video/image extraction
       const page = await fetchText(canonical, { signal: ctx.signal, timeoutMs: 8000 }).catch(() => null);
       if (page?.ok && page.text) {
         const html = page.text;
-        title = getMetaContent(html, "og:title") || getMetaContent(html, "twitter:title");
+        title =
+          getMetaContent(html, "og:title") ||
+          getMetaContent(html, "twitter:title") ||
+          decodeHtmlEntities(html.match(/<title>([^<]+)<\/title>/i)?.[1] ?? "") ||
+          undefined;
+        if (title === "Pinterest") title = undefined;
+
         const ogImage = getMetaContent(html, "og:image");
         const ogVideo = getMetaContent(html, "og:video") || getMetaContent(html, "og:video:secure_url");
-        thumb = ogImage;
+        const ogW = Number(getMetaContent(html, "og:image:width"));
+        const ogH = Number(getMetaContent(html, "og:image:height"));
+        if (Number.isFinite(ogW) && ogW > 0) width = ogW;
+        if (Number.isFinite(ogH) && ogH > 0) height = ogH;
+
+        const isValidPinImage = Boolean(ogImage && /i\.pinimg\.com\//.test(ogImage) && !/favicon|webapp|logo/i.test(ogImage));
+        thumb = isValidPinImage ? ogImage : undefined;
 
         // Extract direct Pinterest MP4 videos embedded in pin JSON
-        const mp4Matches = [...html.matchAll(/https:\/\/v\d+\.pinimg\.com\/videos\/[^"\\\s<>]+\.mp4/g)].map((m) =>
+        const mp4Matches = [...html.matchAll(/https:\/\/v\d+\.pinimg\.com\/videos\/[^"\\\s<>)]+\.mp4/g)].map((m) =>
           decodeHtmlEntities(m[0])
         );
         const videoCandidates = Array.from(new Set([ogVideo, ...mp4Matches].filter((u): u is string => Boolean(u && u.includes(".mp4")))));
@@ -80,17 +95,24 @@ export const pinterestAdapter: PlatformAdapter = {
           });
         }
 
-        // Extract original full-resolution pin image
-        const origImg = html.match(/https:\/\/i\.pinimg\.com\/originals\/[^"\\\s<>]+\.(?:jpg|jpeg|png|webp|gif)/i)?.[0];
-        const imageUrl = origImg ? decodeHtmlEntities(origImg) : ogImage;
+        // Only match an /originals/ URL that shares the same Pinterest media hash as og:image
+        const ogHash = isValidPinImage ? ogImage?.match(/\/([0-9a-f]{16,})(?:\.[a-z0-9]+)?(?:\?|$)/i)?.[1] : undefined;
+        const origMatches = [...html.matchAll(/https:\/\/i\.pinimg\.com\/originals\/[^"\\\s<>)]+\.(?:jpg|jpeg|png|webp|gif)/gi)].map(
+          (m) => decodeHtmlEntities(m[0])
+        );
+        const matchingOrig = ogHash ? origMatches.find((u) => u.includes(ogHash)) : undefined;
+        const imageUrl = !videoCandidates.length && isValidPinImage ? matchingOrig || ogImage : undefined;
+
         if (imageUrl) {
           const ext = imageUrl.match(/\.(png|webp|gif)(?:\?|$)/i)?.[1]?.toLowerCase() || "jpg";
           const mime = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : ext === "gif" ? "image/gif" : "image/jpeg";
           formats.push({
             id: "pin-image",
-            label: origImg ? "Original Image" : "Pin Image",
+            label: matchingOrig ? "Original Image" : "Pin Image",
             container: ext,
-            quality: origImg ? "Original" : "HD",
+            quality: matchingOrig ? "Original" : "HD",
+            width,
+            height,
             href: registerDownload({
               kind: "proxy",
               url: imageUrl,
@@ -114,7 +136,9 @@ export const pinterestAdapter: PlatformAdapter = {
           const imgs = res.data.media?.images;
           const apiThumb = imgs ? (imgs["originals"] ?? imgs["600x"] ?? imgs["400x300"] ?? Object.values(imgs)[0])?.url : undefined;
           if (!thumb) thumb = apiThumb;
-          if (apiThumb && formats.length === 0) {
+          const apiIsVideo = res.data.media?.media_type === "video";
+          if (apiIsVideo) mediaType = "video";
+          if (apiThumb && !apiIsVideo && formats.length === 0) {
             formats.push({
               id: "pin-api-image",
               label: "Pin Image",
@@ -128,11 +152,10 @@ export const pinterestAdapter: PlatformAdapter = {
               }),
             });
           }
-          if (res.data.media?.media_type === "video") mediaType = "video";
         }
       }
 
-      if (!title && !thumb && formats.length === 0) {
+      if (!thumb && formats.length === 0) {
         return unavailable("pinterest", canonical, "This pin was removed, is private, or didn't expose public media.");
       }
 
@@ -140,6 +163,9 @@ export const pinterestAdapter: PlatformAdapter = {
         canonicalUrl: canonical,
         title: title || `Pinterest Pin ${ref.id}`,
         thumbnailUrl: thumb,
+        width,
+        height,
+        resolution: width && height ? `${width}×${height}` : undefined,
         mediaType,
         formats,
       });

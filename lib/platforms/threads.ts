@@ -54,7 +54,8 @@ export const threadsAdapter: PlatformAdapter = {
           }),
         });
       }
-      if (ogImage && !videoUrl) {
+      const hasVideoHint = Boolean(videoUrl || ogVideo || html.includes('"video_versions"') || getMetaContent(html, "og:type")?.includes("video"));
+      if (ogImage && !hasVideoHint) {
         formats.push({
           id: "threads-image",
           label: "Post Image",
@@ -77,7 +78,7 @@ export const threadsAdapter: PlatformAdapter = {
         canonicalUrl: canonical,
         title: title || "Threads Post",
         thumbnailUrl: ogImage,
-        mediaType: videoUrl ? "video" : ogImage ? "image" : "post",
+        mediaType: hasVideoHint ? "video" : ogImage ? "image" : "post",
         formats,
       });
     } catch {

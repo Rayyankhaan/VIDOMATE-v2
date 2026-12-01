@@ -13,9 +13,12 @@ interface RedditPost {
   permalink?: string;
   over_18?: boolean;
   is_video?: boolean;
+  is_gallery?: boolean;
   thumbnail?: string;
   url_overridden_by_dest?: string;
   url?: string;
+  gallery_data?: { items?: { media_id?: string }[] };
+  media_metadata?: Record<string, { status?: string; m?: string; s?: { u?: string; x?: number; y?: number } }>;
   preview?: {
     images?: { source?: { url?: string } }[];
     reddit_video_preview?: { fallback_url?: string; hls_url?: string; duration?: number; height?: number };
@@ -108,6 +111,7 @@ export const redditAdapter: PlatformAdapter = {
             headers: { "User-Agent": userAgent() },
             redirect: "follow",
             signal: ctx.signal,
+            retries: 0,
           }).catch(() => null);
           if (!res?.ok || !res.data) continue;
           const raw = res.data as InfoResponse | InfoResponse[];
@@ -132,6 +136,7 @@ export const redditAdapter: PlatformAdapter = {
               label: `Video + Audio (${quality})`,
               container: "mp4",
               quality,
+              height: rVideo.height,
               hasAudio: true,
               href: registerDownload({
                 kind: "mux",
@@ -147,6 +152,7 @@ export const redditAdapter: PlatformAdapter = {
               label: `Video (${quality})`,
               container: "mp4",
               quality,
+              height: rVideo.height,
               hasAudio: true,
               href: registerDownload({
                 kind: "hls",
@@ -161,6 +167,7 @@ export const redditAdapter: PlatformAdapter = {
             label: `Video Stream (${quality})`,
             container: "mp4",
             quality,
+            height: rVideo.height,
             hasAudio: false,
             href: registerDownload({
               kind: "proxy",
@@ -168,6 +175,29 @@ export const redditAdapter: PlatformAdapter = {
               filename: sanitizeFilename(post.title, `${quality}-video`, "mp4"),
               contentType: "video/mp4",
             }),
+          });
+        } else if (post.is_gallery && post.media_metadata) {
+          const orderedIds = post.gallery_data?.items?.map((i) => i.media_id).filter((id): id is string => Boolean(id)) ?? Object.keys(post.media_metadata);
+          orderedIds.slice(0, 12).forEach((mediaId, idx) => {
+            const meta = post.media_metadata?.[mediaId];
+            const imgUrl = meta?.s?.u?.replace(/&amp;/g, "&");
+            if (!imgUrl) return;
+            const ext = meta?.m?.includes("png") ? "png" : meta?.m?.includes("webp") ? "webp" : meta?.m?.includes("gif") ? "gif" : "jpg";
+            const mime = meta?.m || "image/jpeg";
+            formats.push({
+              id: `reddit-gallery-${idx + 1}`,
+              label: `Gallery Image ${idx + 1}`,
+              container: ext,
+              quality: "Original",
+              width: meta?.s?.x,
+              height: meta?.s?.y,
+              href: registerDownload({
+                kind: "proxy",
+                url: imgUrl,
+                filename: sanitizeFilename(post.title, `slide-${idx + 1}`, ext),
+                contentType: mime,
+              }),
+            });
           });
         } else {
           const mediaUrl = post.url_overridden_by_dest || post.url;
@@ -198,7 +228,7 @@ export const redditAdapter: PlatformAdapter = {
             creatorUrl: post.author ? `https://www.reddit.com/user/${post.author}` : undefined,
             thumbnailUrl: thumb,
             durationSeconds: rVideo?.duration,
-            mediaType: rVideo ? "video" : post.post_hint === "image" ? "image" : "post",
+            mediaType: rVideo ? "video" : post.is_gallery || post.post_hint === "image" ? "image" : "post",
             formats,
           },
           post.over_18 ? { notices: ["This post is marked 18+. The thumbnail is hidden."] } : {}
@@ -241,7 +271,8 @@ export const redditAdapter: PlatformAdapter = {
       return unavailable(
         "reddit",
         target.toString(),
-        "Reddit blocked unauthenticated requests from this server IP. Add REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET in environment settings, or verify the post is public."
+        "Reddit blocked unauthenticated requests from this server IP. Add REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET in environment settings, or verify the post is public.",
+        "UPSTREAM_IP_BLOCKED"
       );
     } catch {
       return failed("reddit");

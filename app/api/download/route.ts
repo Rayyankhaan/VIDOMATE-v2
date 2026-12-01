@@ -6,6 +6,7 @@ import { BROWSER_UA, fetchPublicWithRedirects } from "@/lib/utils/http";
 import { clientKey, rateLimit } from "@/lib/utils/rateLimit";
 import { isSameOrigin, readJson } from "@/lib/utils/request";
 import { assertPublicUrl } from "@/lib/validation/ssrf";
+import { isWorkerEnabled, workerFetch } from "@/lib/video/workerClient";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,7 +18,7 @@ function contentDisposition(filename: string): string {
 }
 
 function streamFfmpeg(args: string[], signal: AbortSignal): ReadableStream<Uint8Array> {
-  const proc = spawn("ffmpeg", args, { stdio: ["ignore", "pipe", "pipe"] });
+  const proc = spawn("ffmpeg", args, { shell: false, stdio: ["ignore", "pipe", "pipe"] });
   let closed = false;
 
   const killProc = () => {
@@ -105,10 +106,49 @@ export async function POST(req: NextRequest) {
 
   const durationSeconds = typeof body.durationSeconds === "number" && Number.isFinite(body.durationSeconds) ? body.durationSeconds : undefined;
 
+  if (isWorkerEnabled()) {
+    try {
+      const localEntry = getDownloadEntry(token);
+      if (localEntry && (localEntry.kind === "proxy" || localEntry.kind === "hls" || localEntry.kind === "mux")) {
+        await assertPublicUrl(new URL(localEntry.url));
+        if (localEntry.audioUrl) await assertPublicUrl(new URL(localEntry.audioUrl));
+
+        const res = await workerFetch("/worker/jobs/from-entry", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ entry: localEntry, durationSeconds }),
+          timeoutMs: 20_000,
+        });
+        const text = await res.text();
+        return new NextResponse(text, {
+          status: res.status,
+          headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+        });
+      }
+
+      const res = await workerFetch("/worker/jobs", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, durationSeconds }),
+        timeoutMs: 20_000,
+      });
+      const text = await res.text();
+      return new NextResponse(text, {
+        status: res.status,
+        headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+      });
+    } catch {
+      return NextResponse.json({ error: "Could not reach processing worker." }, { status: 502 });
+    }
+  }
+
   try {
     const job = await createDownloadJob(token, durationSeconds);
     if (!job) {
-      return NextResponse.json({ error: "Download link expired. Please analyze the URL again." }, { status: 410 });
+      return NextResponse.json(
+        { error: "Download link expired. Refresh to generate a new link.", expired: true },
+        { status: 410 }
+      );
     }
     return NextResponse.json(
       {
@@ -125,12 +165,19 @@ export async function POST(req: NextRequest) {
   }
 }
 
-/** GET /api/download?token=... — direct streaming fallback. */
+/** GET /api/download?token=... — direct streaming fallback for proxy/hls/mux URLs. */
 export async function GET(req: NextRequest) {
   const token = req.nextUrl.searchParams.get("token") ?? "";
   const entry = getDownloadEntry(token);
   if (!entry) {
-    return NextResponse.json({ error: "Download link expired. Please analyze the URL again." }, { status: 410 });
+    return NextResponse.json(
+      { error: "Download link expired. Refresh to generate a new link.", expired: true },
+      { status: 410 }
+    );
+  }
+
+  if (entry.kind === "transcode" || entry.kind === "audio") {
+    return NextResponse.json({ error: "Start this conversion via POST /api/download to track progress." }, { status: 400 });
   }
 
   try {

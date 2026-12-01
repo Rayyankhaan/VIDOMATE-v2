@@ -27,9 +27,12 @@ interface DmPlayerMeta {
   error?: { title?: string; message?: string };
 }
 
-function parseHlsVariants(m3u8Text: string, masterUrl: string): { quality: string; bandwidth: number; url: string }[] {
+function parseHlsVariants(
+  m3u8Text: string,
+  masterUrl: string
+): { quality: string; bandwidth: number; width?: number; height?: number; url: string }[] {
   const lines = m3u8Text.split(/\r?\n/);
-  const variants: { quality: string; bandwidth: number; url: string }[] = [];
+  const variants: { quality: string; bandwidth: number; width?: number; height?: number; url: string }[] = [];
 
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]?.trim();
@@ -38,23 +41,25 @@ function parseHlsVariants(m3u8Text: string, masterUrl: string): { quality: strin
     if (!next || next.startsWith("#")) continue;
 
     const bwMatch = line.match(/BANDWIDTH=(\d+)/);
-    const resMatch = line.match(/RESOLUTION=\d+x(\d+)/);
+    const resMatch = line.match(/RESOLUTION=(\d+)x(\d+)/);
     const nameMatch = line.match(/NAME="([^"]+)"/);
 
-    const height = resMatch?.[1] ?? nameMatch?.[1] ?? "auto";
+    const width = resMatch?.[1] ? Number(resMatch[1]) : undefined;
+    const heightNum = resMatch?.[2] ? Number(resMatch[2]) : undefined;
+    const height = resMatch?.[2] ?? nameMatch?.[1] ?? "auto";
     const quality = /^\d+$/.test(height) ? `${height}p` : height;
     const bandwidth = Number(bwMatch?.[1] ?? 0);
 
     try {
       const resolved = new URL(next, masterUrl).toString();
-      variants.push({ quality, bandwidth, url: resolved });
+      variants.push({ quality, bandwidth, width, height: heightNum, url: resolved });
     } catch {
       /* skip malformed variant URL */
     }
   }
 
   // Deduplicate by quality label, keeping highest bandwidth per resolution
-  const byQuality = new Map<string, { quality: string; bandwidth: number; url: string }>();
+  const byQuality = new Map<string, { quality: string; bandwidth: number; width?: number; height?: number; url: string }>();
   for (const v of variants) {
     const existing = byQuality.get(v.quality);
     if (!existing || v.bandwidth > existing.bandwidth) byQuality.set(v.quality, v);
@@ -140,6 +145,8 @@ export const dailymotionAdapter: PlatformAdapter = {
                 label: `Video (${v.quality})`,
                 container: "mp4",
                 quality: v.quality,
+                width: v.width,
+                height: v.height,
                 hasAudio: true,
                 href: registerDownload({
                   kind: "hls",

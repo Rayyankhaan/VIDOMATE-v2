@@ -2,16 +2,18 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 
 export interface DownloadEntry {
-  kind: "proxy" | "hls" | "mux";
+  kind: "proxy" | "hls" | "mux" | "transcode" | "audio";
   url: string;
   audioUrl?: string;
+  sourceId?: string;
+  targetHeight?: number;
   filename: string;
   contentType: string;
   headers?: Record<string, string>;
   expiresAt: number;
 }
 
-const TTL_MS = 15 * 60 * 1000;
+export const DOWNLOAD_TOKEN_TTL_MS = 15 * 60 * 1000;
 const MAX_ENTRIES = 2000;
 
 declare global {
@@ -54,17 +56,25 @@ export function sanitizeFilename(title: string | undefined, suffix: string | und
   return `${cleanBase}${cleanSuffix}.${cleanExt}`;
 }
 
-export function registerDownload(entry: Omit<DownloadEntry, "expiresAt">): string {
+export function registerDownloadWithMeta(entry: Omit<DownloadEntry, "expiresAt">): { href: string; expiresAt: string } {
   const store = getStore();
   const now = Date.now();
   prune(store, now);
   const token = randomUUID();
-  store.set(token, { ...entry, expiresAt: now + TTL_MS });
-  return `/api/download?token=${encodeURIComponent(token)}`;
+  const expiresAtMs = now + DOWNLOAD_TOKEN_TTL_MS;
+  store.set(token, { ...entry, expiresAt: expiresAtMs });
+  return {
+    href: `/api/download?token=${encodeURIComponent(token)}`,
+    expiresAt: new Date(expiresAtMs).toISOString(),
+  };
+}
+
+export function registerDownload(entry: Omit<DownloadEntry, "expiresAt">): string {
+  return registerDownloadWithMeta(entry).href;
 }
 
 export function getDownloadEntry(token: string): DownloadEntry | null {
-  if (!token || token.length > 100) return null;
+  if (!token || token.length > 160) return null;
   const store = getStore();
   const entry = store.get(token);
   if (!entry) return null;

@@ -54,9 +54,9 @@ export const COMPARE_PAGES: ComparePage[] = [
         alternative: "Not focused on multi-platform Reddit DASH or Dailymotion HLS packaging",
       },
       {
-        criterion: "YouTube Stream Honesty",
-        vidomate: "Lists real streams when YOUTUBE_COOKIES or COBALT_API_URL is configured; otherwise provides 1280×720 JPG thumbnails and YouTube Studio links",
-        alternative: "Availability fluctuates across mirror domains as YouTube blocks datacenter IPs",
+        criterion: "YouTube Policy Honesty",
+        vidomate: "Shows verified metadata and official YouTube Studio creator links without fake MP4 buttons or session cookies",
+        alternative: "Often shows misleading download buttons or fails on anti-bot checks",
       },
       {
         criterion: "Data Retention",
@@ -70,13 +70,12 @@ export const COMPARE_PAGES: ComparePage[] = [
         body: "Many legacy Y2Mate mirrors confuse users with deceptive buttons that hijack browser tabs. VidoMate places fixed-size banners in dedicated containers and keeps every download button strictly wired to the real job API.",
       },
       {
-        heading: "One tool for Reels, TikTok, Reddit audio, and Pinterest",
-        body: "Instead of hopping across separate converter sites for TikTok MP3s, Instagram Reels, Reddit v.redd.it clips with sound, and Pinterest originals, VidoMate detects the platform automatically from one input box.",
+        heading: "One tool for Reels, TikTok, Reddit audio, and uploaded MP4 conversion",
+        body: "Instead of hopping across separate converter sites for TikTok MP3s, Instagram Reels, Reddit v.redd.it clips with sound, Pinterest originals, and local FFmpeg resolution conversion, VidoMate handles both public links and uploaded MP4/MOV/WebM videos cleanly.",
       },
     ],
     whenChooseAlternative: [
-      "You only need YouTube video conversion on a mirror that happens to carry active residential proxy access while a self-hosted VidoMate deployment lacks YOUTUBE_COOKIES or COBALT_API_URL.",
-      "You need bulk YouTube playlist downloads—VidoMate validates and processes one single public video URL at a time.",
+      "You need bulk YouTube playlist downloads—VidoMate validates one public link at a time and does not extract unauthorized YouTube streams.",
       "For your own YouTube channel uploads, official YouTube Studio → Content → Download works reliably without any third-party downloader.",
     ],
     faqs: [
@@ -85,8 +84,8 @@ export const COMPARE_PAGES: ComparePage[] = [
         a: "Yes. VidoMate runs on a single canonical domain without pop-under scripts, fake browser notifications, or executable installers, and auto-expires tokens in 15 minutes.",
       },
       {
-        q: "Does VidoMate download YouTube MP4s without cookies?",
-        a: "Public YouTube metadata and 1280×720 HD JPG thumbnails always work. Full MP4 and M4A/MP3 streams require YOUTUBE_COOKIES or COBALT_API_URL on the server when YouTube restricts cloud IPs.",
+        q: "Does VidoMate download YouTube MP4s directly?",
+        a: "No. YouTube Data API exposes metadata only, and VidoMate links to YouTube Studio for your own uploads rather than bypassing YouTube protections. You can upload authorized MP4/MOV/WebM videos directly to convert resolutions via FFmpeg.",
       },
       {
         q: "Which platforms does VidoMate support beyond YouTube?",
