@@ -203,82 +203,9 @@ export const youtubeAdapter: PlatformAdapter = {
         }
       }
 
-      const formats: MediaFormat[] = await tryCobalt(canonical, title, ctx.signal);
-
-      if (formats.length === 0) {
-        const ytData = await tryInnerTube(ref.id, ctx.signal);
-        if (ytData?.streamingData) {
-          if (!durationSeconds && ytData.videoDetails?.lengthSeconds) {
-            durationSeconds = Number(ytData.videoDetails.lengthSeconds) || undefined;
-          }
-          const muxed = (ytData.streamingData.formats ?? []).filter((f) => f.url && f.mimeType?.includes("video/mp4"));
-          for (const f of muxed.sort((a, b) => (b.height ?? 0) - (a.height ?? 0))) {
-            const q = f.qualityLabel || (f.height ? `${f.height}p` : "Standard");
-            formats.push({
-              id: `yt-mp4-${f.itag ?? q}`,
-              label: `Video (${q})`,
-              container: "mp4",
-              quality: q,
-              sizeBytes: f.contentLength ? Number(f.contentLength) : undefined,
-              hasAudio: true,
-              href: registerDownload({
-                kind: "proxy",
-                url: f.url!,
-                filename: sanitizeFilename(title, q, "mp4"),
-                contentType: "video/mp4",
-              }),
-            });
-          }
-
-          const adaptive = ytData.streamingData.adaptiveFormats ?? [];
-          const bestAudio = adaptive
-            .filter((f) => f.url && f.mimeType?.includes("audio/mp4"))
-            .sort((a, b) => (b.bitrate ?? 0) - (a.bitrate ?? 0))[0];
-
-          if (bestAudio?.url) {
-            // Add high-res MP4 (1080p/1440p/2160p) muxed via ffmpeg
-            const hdStreams = adaptive
-              .filter((f) => f.url && f.mimeType?.includes("video/mp4") && (f.height ?? 0) >= 1080)
-              .sort((a, b) => (b.height ?? 0) - (a.height ?? 0));
-            const seenHeights = new Set<number>();
-            for (const v of hdStreams) {
-              if (!v.height || seenHeights.has(v.height)) continue;
-              seenHeights.add(v.height);
-              const q = v.qualityLabel || `${v.height}p`;
-              formats.unshift({
-                id: `yt-hd-${v.height}`,
-                label: `HD Video (${q})`,
-                container: "mp4",
-                quality: q,
-                hasAudio: true,
-                href: registerDownload({
-                  kind: "mux",
-                  url: v.url!,
-                  audioUrl: bestAudio.url,
-                  filename: sanitizeFilename(title, q, "mp4"),
-                  contentType: "video/mp4",
-                }),
-              });
-              if (seenHeights.size >= 2) break;
-            }
-
-            formats.push({
-              id: "yt-audio-m4a",
-              label: "Audio Only",
-              container: "m4a",
-              quality: "High",
-              sizeBytes: bestAudio.contentLength ? Number(bestAudio.contentLength) : undefined,
-              hasAudio: true,
-              href: registerDownload({
-                kind: "proxy",
-                url: bestAudio.url,
-                filename: sanitizeFilename(title, "audio", "m4a"),
-                contentType: "audio/mp4",
-              }),
-            });
-          }
-        }
-      }
+      // YouTube's official Data API provides metadata, not downloadable video streams.
+      // Do not use unofficial stream-extraction or access-control workarounds here.
+      const formats: MediaFormat[] = [];
 
       // Expose verified public JPG thumbnails (appended after video/audio formats so primary video stays default)
       let maxresOk = false;
@@ -324,7 +251,7 @@ export const youtubeAdapter: PlatformAdapter = {
       const hasMediaStreams = formats.some((f) => f.container === "mp4" || f.container === "m4a" || f.container === "mp3");
       const notices = !hasMediaStreams
         ? [
-            "YouTube blocked unauthenticated video/audio stream extraction from this cloud server IP. Thumbnail JPG downloads remain available below; configure YOUTUBE_COOKIES or COBALT_API_URL in environment variables for direct MP4/M4A downloads.",
+            "YouTube does not provide an official download API for arbitrary public videos. VidoMate can show video details and thumbnails, but it cannot offer an MP4 download unless the video owner provides an authorized downloadable file. If this is your own video, use YouTube Studio to download it.",
           ]
         : undefined;
 
