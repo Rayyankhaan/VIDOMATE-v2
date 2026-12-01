@@ -27,7 +27,7 @@ Last Updated: 2026-11-27
 
 ## Specialized Tools
 
-- [YouTube Shorts](https://vidomate.vercel.app/youtube/shorts)
+- [YouTube Shorts Downloader](https://vidomate.vercel.app/youtube/shorts-downloader)
 - [YouTube to MP4](https://vidomate.vercel.app/youtube/to-mp4)
 - [Instagram Reels Downloader](https://vidomate.vercel.app/instagram/reels-downloader)
 - [Instagram Video Downloader](https://vidomate.vercel.app/instagram/video-downloader)
