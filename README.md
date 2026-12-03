@@ -2,57 +2,57 @@
 
 **Your Videos. Your Way. Anywhere.**
 
-A production-ready multi-platform video processor and downloader built with Next.js 15 (App Router), TypeScript, Tailwind CSS, and FFmpeg/FFprobe. Visitors can:
+VidoMate is a multi-platform media URL analyzer and video-processing application built with Next.js 15, React 19, and TypeScript. It provides a consistent interface for supported public media URLs and user-uploaded files, while respecting platform access restrictions and reporting unsupported operations clearly.
 
-- **Upload a video file** (`.mp4`, `.mov`, `.webm`, `.mkv`, `.m4v`), inspect its real dimensions and codecs via `ffprobe`, pick genuine resolutions up to the source height (`360p`, `480p`, `720p`, `1080p`, or `Original`), and download a playable faststart MP4 or AAC audio track.
-- **Paste a video URL** from supported platforms (TikTok, Instagram, Facebook, Dailymotion, Reddit, Pinterest, Threads, YouTube info) or a **direct public MP4/MOV/WebM URL**.
+## Features
 
-When a platform restricts unauthenticated server requests, requires login, or offers metadata only (such as YouTube Data API), VidoMate reports that honestly and links creators to official download options like YouTube Studio instead of inventing fake download buttons or bypassing protections.
+- Analyze supported media URLs and identify source platforms.
+- Platform-specific flows for YouTube, Instagram, Facebook, TikTok, Pinterest, Reddit, Threads, and Dailymotion where supported by the implementation.
+- Upload local video files and inspect media metadata.
+- Submit supported media to the configured processing service.
+- Track processing jobs and retrieve generated output.
+- Responsive interface, SEO metadata, sitemap, robots rules, and legal/help pages.
+- Optional analytics and advertising integrations.
 
-## Run locally
+Platform support depends on authentication, provider policies, API availability, and source restrictions. Use content you own or are authorized to process; this project is not intended to bypass DRM, paywalls, or access controls.
 
-Requires Node.js 18.18+ and `ffmpeg` + `ffprobe` available in `PATH`.
+## Technology
 
-```bash
-npm install
-cp .env.example .env.local   # optional – see below
-npm run dev                  # http://localhost:3000
-npm run build && npm start   # production
-npm run typecheck
-```
+Next.js 15 App Router, React 19, TypeScript, Tailwind CSS, Supabase client integration, optional Vercel Analytics, and an external FFmpeg/FFprobe media processor.
+
+## Local development
+
+Requirements: Node.js 18.18+, npm.
+
+1. Clone this repository.
+2. Run npm install.
+3. Copy .env.example to .env.local.
+4. Configure the required values.
+5. Run npm run dev and open http://localhost:3000.
+
+## Commands
+
+- npm run dev — development server
+- npm run build — production build
+- npm start — production server
+- npm run lint — TypeScript checks
+- npm run typecheck — TypeScript checks
 
 ## Architecture
 
-- **Frontend:** Next.js 15 App Router, React 19, Tailwind CSS, dark/light theme, URL + Drag-and-Drop upload switcher, format & quality selector, inline preview player, and live FFmpeg job progress (`0–100%`).
-- **API Endpoints:**
-  - `POST /api/upload` & `POST /api/upload/chunk` — validates video extensions, MIME types, magic bytes, and file size (`MAX_UPLOAD_MB`, default `100 MB`), chunks uploads >3 MB to stay below Vercel's 4.5 MB payload cap, and runs `ffprobe` + thumbnail extraction.
-  - `POST /api/analyze` — validates URLs (SSRF-guarded), detects supported social platforms OR inspects direct public `.mp4`/`.mov`/`.webm` video URLs with `ffprobe`.
-  - `POST /api/download` — queues FFmpeg transcoding, HLS remuxing, DASH audio+video muxing, or stream download (`jobId`).
-  - `GET /api/jobs/[id]` — polls real-time job progress (`0–100%`).
-  - `GET /api/jobs/[id]/download` — delivers the final playable MP4/M4A file with `Content-Disposition: attachment` and `Content-Length`.
-  - `GET /api/sources/[id]/[asset]` — serves temporary video thumbnails and Range-capable previews.
-  - `GET /api/platforms` & `GET /api/health`
-- **Security & Cleanup:** Platform/SSRF DNS blocking (`lib/validation/ssrf.ts`), magic-byte + `ffprobe` validation, `spawn(..., { shell: false })`, strict UUID + `path.resolve` containment inside `/tmp`, per-IP salted rate limiting, same-origin checks, and automatic 15-minute TTL + orphan temp file deletion.
+- app — pages, metadata, sitemap, and API routes
+- app/api/analyze — URL analysis
+- app/api/upload — file and chunk upload endpoints
+- app/api/download — processing requests
+- app/api/jobs — job status and output retrieval
+- components/downloader — URL input, platform selection, progress, and results
+- lib/platforms — platform catalog and adapters
+- lib/validation — URL and SSRF validation
 
-## Deployment Architecture (Vercel Frontend + Render FFmpeg Worker)
+## Deployment
 
-Vercel Serverless Functions enforce a 4.5 MB request body limit, ephemeral `/tmp`, short execution windows, and do not bundle `ffmpeg`. To run real FFmpeg video processing in production:
+Deploy the Next.js frontend to a compatible Node.js host. If processing is delegated to a worker, deploy it independently and configure the processor URL and shared server-side secret on both services. Verify temporary storage, request-size limits, execution timeouts, and cleanup behavior.
 
-1. **Frontend (Vercel):**
-   - Set `NEXT_PUBLIC_SITE_URL` (for example `https://vidomate.vercel.app`) — required at build time in production.
-   - Set `PROCESSOR_URL` (your Render worker URL, e.g. `https://vidomate-worker.onrender.com`) and `PROCESSOR_SECRET` (a strong random shared secret) as **server-side** Vercel Environment Variables. Never expose `PROCESSOR_SECRET` with `NEXT_PUBLIC_`.
-2. **FFmpeg Processing Service (Render):**
-   - Deploy `/render-worker` using the included `render.yaml` + `render-worker/Dockerfile` (installs Node 20 + `ffmpeg` + `ffprobe`).
-   - Set the exact same `PROCESSOR_SECRET` in Render Environment Variables.
-   - **Free-tier notes:** Works on Render's free Docker tier with ephemeral `/tmp` (15-minute auto-cleanup, `100 MB` default upload cap). Free Render services spin down after inactivity, causing a cold-start delay on the first job. Persistent disk storage is optional and only needed if you want longer file retention (not required for 15-minute processing).
+## Responsible use
 
-## Optional Environment Variables (`.env.example`)
-
-- `PROCESSOR_URL`, `PROCESSOR_SECRET`, `MAX_UPLOAD_MB`, `MAX_VIDEO_DURATION_SEC` — server-to-server Render worker bridge and processing limits.
-- `NEXT_PUBLIC_CONTACT_EMAIL`, `NEXT_PUBLIC_DMCA_EMAIL`, `NEXT_PUBLIC_SOCIAL_SAME_AS` — public support/DMCA emails and social profile URLs.
-- `NEXT_PUBLIC_GTM_ID`, `NEXT_PUBLIC_GA_MEASUREMENT_ID`, `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION`, `NEXT_PUBLIC_BING_SITE_VERIFICATION` — Google Tag Manager (`GTM-NV9XD8WH`), GA4 (`G-2ZW2FT5QNS`), and search console tags.
-- `NEXT_PUBLIC_ADS_ENABLED`, `NEXT_PUBLIC_AD_NETWORK`, `ADS_TXT_LINE` — fixed-size Adsterra banner placements and `/ads.txt`.
-- `YOUTUBE_API_KEY` — optional YouTube Data API v3 key for video metadata lookup (YouTube Data API provides metadata only, never video download streams).
-- `META_OEMBED_ACCESS_TOKEN`, `PINTEREST_ACCESS_TOKEN`, `REDDIT_CLIENT_ID`, `REDDIT_CLIENT_SECRET`, `REDDIT_CONTACT_USERNAME` — optional platform metadata/OAuth credentials.
-- `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` — optional distributed rate limiting.
-- `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `ENABLE_ANALYSIS_HISTORY` — optional contact form persistence and anonymous stats.
+Only process media you own, have permission to use, or that the platform makes available for the requested use. Respect copyright, privacy, platform terms, and applicable law.
